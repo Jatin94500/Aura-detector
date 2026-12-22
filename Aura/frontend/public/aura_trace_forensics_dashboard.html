@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA-TRACE — Forensics Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM & TOKENS (PIXEL-PRECISE LIGHT-MODE SAAS)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+
+      /* Surfaces */
+      --bg-page: #FFFFFF;
+      --bg-sidebar: #F5F6F8;
+      --bg-card: #F6F7F8;
+      --bg-inner: #FFFFFF;
+      --bg-track: #EBECEF;
+      --border-sidebar: #ECEEF2;
+      --border-card: #EFEFF2;
+      --border-inner: #ECEEF2;
+
+      /* Brand & Chart Accents */
+      --blue: #F39C12;
+      --blue-grad: #F9E79F;
+      --lime: #8CE600;
+      --sky: #2E8BFF;
+      --violet: #B26BFF;
+      --pink: #FF4D9A;
+      --bar-pale: #DCEBFA;
+
+      /* Delta Pills */
+      --pos-bg: #D6F7A3;
+      --pos-text: #2E6B00;
+      --neg-bg: #FFDCE5;
+      --neg-text: #B42348;
+
+      /* Text */
+      --text-1: #111827;
+      --text-2: #6B7280;
+      --text-3: #6B7280;
+
+      --radius-sidebar: 20px;
+      --radius-card: 18px;
+      --radius-inner: 12px;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.08);
+    }
+
+    html, ::selection { background: #F9E79F; color: #1F1A0A; }
+    body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--text-1);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+
+    /* =========================================================================
+       2. APP SHELL & FLOATING ROUNDED LEFT SIDEBAR
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-page);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 244px;
+      flex-shrink: 0;
+      margin: 12px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border-sidebar);
+      border-radius: var(--radius-sidebar);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), padding 0.22s ease;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .sidebar.is-collapsed {
+      width: 72px;
+      padding: 12px 10px;
+    }
+
+    .sidebar.is-collapsed .sb-hide {
+      display: none !important;
+    }
+
+    .sidebar.is-collapsed .nav-item {
+      justify-content: center;
+      padding: 9px;
+    }
+
+    .sidebar.is-collapsed .ws-card {
+      justify-content: center;
+      padding: 8px;
+    }
+
+    /* Top 3-tab segmented pill bar */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      background: var(--bg-track);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.is-active {
+      background: #FFFFFF;
+      color: var(--text-1);
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08);
+    }
+
+    /* Workspace / Analyst Selector */
+    .analyst-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 12px;
+      gap: 8px;
+    }
+
+    .analyst-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #D7DAE0;
+      color: #374151;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .analyst-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sb-icon-btn:hover { background: #E5E7EB; color: var(--text-1); }
+
+    /* Quick Search Pill */
+    .quick-search {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: var(--bg-track);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      color: var(--text-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .quick-search:hover { background: #E2E4E9; color: var(--text-1); }
+
+    .kbd-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: #DEDFE4;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+
+    /* Navigation Menu */
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #4B5563;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-item:hover {
+      background: #ECEEF2;
+      color: var(--text-1);
+    }
+
+    .nav-item.is-active {
+      background: var(--blue-grad);
+      border: 1px solid #E5C95A;
+      color: #1F1A0A;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(244, 208, 63, 0.28);
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: #E5E7EB;
+      color: #4B5563;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .nav-item.is-active .nav-badge {
+      background: rgba(28, 21, 4, 0.14);
+      color: #1F1A0A;
+    }
+
+    .sb-spacer { flex: 1; min-height: 20px; }
+
+    /* Bottom Workspace Card */
+    .ws-card {
+      margin-top: 10px;
+      background: #EBECEF;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .ws-card:hover { background: #E3E5EA; }
+
+    .ws-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--blue-grad);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       3. MAIN SCROLLABLE WORKSPACE & HEADER
+       ========================================================================= */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 18px 26px 40px 14px;
+      background: var(--bg-page);
+    }
+
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+    }
+
+    /* Breadcrumb Row */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      margin-bottom: 12px;
+    }
+
+    .bc-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .bc-badge--blue { background: #38BDF8; color: #FFFFFF; }
+    .bc-badge--gray { background: #9CA3AF; color: #FFFFFF; }
+
+    /* Title & Actions Row */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-1);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .btn-white {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-1);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn-white:hover { background: #F9FAFB; border-color: #D1D5DB; }
+
+    .btn-bell {
+      position: relative;
+      width: 38px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .bell-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 99px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 2px solid #FFFFFF;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 16px;
+      background: var(--blue-grad);
+      border: 1px solid #E5C95A;
+      border-radius: 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: #1F1A0A;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(244, 208, 63, 0.28);
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background: #F4D03F; border-color: #DFB928; transform: translateY(-1px); }
+
+    /* Notification Popover */
+    .notif-popover {
+      position: absolute;
+      top: 46px;
+      right: 120px;
+      width: 300px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      z-index: 40;
+      display: none;
+    }
+    .notif-popover.is-open { display: block; }
+    .notif-row {
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      border-bottom: 1px solid #F3F4F6;
+    }
+    .notif-row:last-child { border-bottom: none; }
+
+    /* =========================================================================
+       4. CARDS, GRIDS & COMMON WIDGETS
+       ========================================================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-card);
+      padding: 18px;
+    }
+
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .delta-pos { background: var(--pos-bg); color: var(--pos-text); }
+    .delta-neg { background: var(--neg-bg); color: var(--neg-text); }
+
+    .select-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-inner);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-1);
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* ROW 1: 4 KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-icon-tile {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #ECEEF2;
+      display: grid;
+      place-items: center;
+      color: var(--text-1);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-1);
+    }
+
+    /* ROW 2: 3 ANALYTICS CARDS (1.05fr, 1.05fr, 0.95fr) */
+    .row-2-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.05fr 0.95fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: 4px;
+    }
+
+    .card-big-num {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--text-1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Funnel SVG + 4 White Sub-Cards */
+    .funnel-wrap {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      margin: 4px 0 12px;
+    }
+
+    .funnel-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #111827;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 7px;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .sub-cards-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sub-card {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-inner);
+      border-radius: var(--radius-inner);
+      padding: 10px 10px;
+    }
+
+    .sub-card-lbl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-2);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot-sq {
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .sub-card-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+
+    /* Semi-Donut Gauge + 2x2 Legend */
+    .gauge-wrap {
+      position: relative;
+      width: 100%;
+      height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 10px;
+    }
+
+    .gauge-center {
+      position: absolute;
+      bottom: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .gauge-pct {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-1);
+    }
+
+    .gauge-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+
+    .legend-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      padding: 4px 6px 0;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .leg-item:hover { color: var(--text-1); }
+    .leg-left { display: flex; align-items: center; gap: 6px; }
+    .leg-val { font-weight: 600; color: var(--text-1); }
+
+    /* Tabbed Horizontal Bar List */
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #E5E7EB;
+      margin-bottom: 12px;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 2px 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab-btn.is-active {
+      color: #8A5A00;
+      font-weight: 600;
+    }
+
+    .tab-btn.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    .tab-meta-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      padding-bottom: 8px;
+    }
+
+    .hbar-list-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hbar-row {
+      position: relative;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .hbar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--bar-pale);
+      border-radius: 10px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 0;
+    }
+
+    .hbar-left, .hbar-pct {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-1);
+    }
+
+    .hbar-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 44px;
+      background: linear-gradient(180deg, rgba(246, 247, 248, 0) 0%, rgba(246, 247, 248, 0.94) 85%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .hbar-expand-btn {
+      pointer-events: auto;
+      width: 30px;
+      height: 22px;
+      border-radius: 99px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .hbar-expand-btn:hover { color: var(--text-1); }
+
+    /* ROW 3: TWO LARGE DUAL-PANEL CHARTS */
+    .row-3-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 215px;
+      margin: 6px 0 14px;
+    }
+
+    .chart-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #111827;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sub-cards-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sub-cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    /* ROW 4: FULL-WIDTH DATA TABLE CARD */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .table-top-bar {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #FFFFFF;
+      border-bottom: 1px solid #EFEFF2;
+    }
+
+    .table-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .table-search-wrap svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    .table-search {
+      height: 32px;
+      width: 180px;
+      padding: 0 10px 0 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border-inner);
+      background: #F6F7F8;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-1);
+      outline: none;
+    }
+    .table-search:focus { background: #FFFFFF; border-color: var(--blue); }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      background: #FFFFFF;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    table.data-table thead th {
+      background: #F8F9FA;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      padding: 11px 16px;
+      border-bottom: 1px solid #EFEFF2;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    table.data-table thead th.sortable {
+      cursor: pointer;
+    }
+    table.data-table thead th.sortable:hover {
+      color: var(--text-1);
+    }
+
+    table.data-table tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #F3F4F6;
+      font-size: 13px;
+      color: var(--text-1);
+      vertical-align: middle;
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr:hover {
+      background: #FAFBFD;
+    }
+
+    /* Custom Checkbox */
+    .chk-btn {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      border: 1.5px solid #D1D5DB;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: #FFFFFF;
+      transition: all 0.12s ease;
+    }
+    .chk-btn.is-checked, .chk-btn.is-indet {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .row-title-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+
+    .row-icon-tile {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #F2F3F5;
+      display: grid;
+      place-items: center;
+      color: #374151;
+      flex-shrink: 0;
+    }
+
+    .status-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-1);
+      cursor: pointer;
+    }
+    .status-pill-btn:hover { background: #F9FAFB; }
+
+    .st-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .st-dot--ok { background: #22C55E; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); }
+    .st-dot--pend { background: #EAB308; box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18); }
+    .st-dot--bad { background: #EF4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18); }
+
+    .class-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .cb-wake { background: #DBEAFE; color: #1D4ED8; }
+    .cb-net { background: #CFFAFE; color: #0E7490; }
+    .cb-cpu { background: #E2F8B5; color: #3F6212; }
+    .cb-ble { background: #EDE9FE; color: #6D28D9; }
+
+    .action-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .act-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #4B5563;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .act-btn:hover { background: #F3F4F6; color: var(--text-1); }
+
+    /* =========================================================================
+       5. MODALS (QUICK SEARCH ⌘K, NEW SESSION, ML-DSA INSPECTOR) & TOASTS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(17, 24, 39, 0.35);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(17, 24, 39, 0.18);
+    }
+
+    .modal-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 600; }
+
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      background: #F6F7F8;
+      border: 1px solid #ECEEF2;
+      border-radius: 12px;
+      padding: 12px;
+      overflow-x: auto;
+      color: #1F2937;
+      margin-bottom: 14px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      z-index: 140;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast-undo {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .row-2-grid { grid-template-columns: 1fr; }
+      .row-3-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar { display: none; }
+      .main-area { padding: 14px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .sub-cards-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+  
+    html, body { cursor: url('/icons/cursor-default.png?v=2') 2 2, auto; }
+    button:not(:disabled), a[href], [role="button"], select, .chk-btn, .status-pill-btn, th.sortable { cursor: url('/icons/cursor-pointer.png?v=2') 2 2, pointer !important; }
+    input[type="text"], input[type="search"], textarea { cursor: text; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- =====================================================================
+         1. LEFT FLOATING ROUNDED SIDEBAR (244px)
+         ===================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Top 3-tab segmented pill bar -->
+      <div class="seg-bar sb-hide" id="modeSegBar">
+        <button class="seg-btn is-active" data-mode="Home" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          Home
+        </button>
+        <button class="seg-btn" data-mode="Signals" type="button" title="Signals Mode">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+        </button>
+        <button class="seg-btn" data-mode="Lab" type="button" title="Forensic Lab Mode">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+      </div>
+
+      <!-- Workspace / Analyst Selector -->
+      <div class="analyst-row">
+        <div class="analyst-left" id="analystSwitchBtn">
+          <img src="/aura-logo.png" alt="AURA-TRACE" style="width:28px; height:28px; border-radius:50%; object-fit:contain; flex-shrink:0;" />
+          <span class="analyst-name sb-hide" style="letter-spacing:0.02em;">AURA-TRACE</span>
+          <svg class="sb-hide" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+        </div>
+        <button class="sb-icon-btn" id="btnCollapseSidebar" title="Collapse sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+      </div>
+
+      <!-- Quick Search Pill -->
+      <button class="quick-search sb-hide" id="btnQuickSearch" type="button">
+        <span style="display:flex; align-items:center; gap:8px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Quick Search
+        </span>
+        <span class="kbd-badge">⌘K</span>
+      </button>
+
+      <!-- Navigation Menu List -->
+      <nav class="nav-list" id="navList">
+        <button class="nav-item" data-nav="Home" data-scroll="#topSection">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span class="sb-hide">Home</span>
+          </span>
+          <span class="nav-badge sb-hide tnum" id="navHomeBadge">152</span>
+        </button>
+
+        <button class="nav-item" data-nav="Acquisition" data-scroll="#kpiSection">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            <span class="sb-hide">Acquisition</span>
+          </span>
+        </button>
+
+        <button class="nav-item is-active" data-nav="Forensics" data-scroll="#topSection">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <span class="sb-hide">Forensics</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-nav="Timeline" data-scroll="#row3Section">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="sb-hide">Timeline</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-nav="Signal Analysis" data-scroll="#row2Section">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span class="sb-hide">Signal Analysis</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-nav="PQ Ledger" data-scroll="#tableSection">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span class="sb-hide">PQ Ledger</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-nav="Reports" data-scroll="#tableSection">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span class="sb-hide">Reports</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sb-spacer"></div>
+
+      <!-- Bottom Pinned Links -->
+      <div class="nav-list" style="padding-bottom:2px;">
+        <button class="nav-item" data-nav="Hardware Guide">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            <span class="sb-hide">Hardware Guide</span>
+          </span>
+        </button>
+        <button class="nav-item" data-nav="Settings">
+          <span class="nav-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="sb-hide">Settings</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         2. MAIN SCROLLABLE WORKSPACE
+         ===================================================================== -->
+    <main class="main-area" id="mainScroll">
+      <div class="container" id="topSection">
+
+        <!-- Breadcrumb Row -->
+        <div class="breadcrumb">
+          <img src="/aura-logo.png" alt="" style="width:18px; height:18px; border-radius:50%; object-fit:contain;" />
+          <span style="font-weight:600; letter-spacing:0.02em;">AURA-TRACE</span>
+          <span style="color:#D1D5DB;">›</span>
+          <span class="bc-badge bc-badge--gray">F</span>
+          <span>Forensic Lab</span>
+          <span style="color:#D1D5DB;">›</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><path d="M3 11l18-5v12L3 14v-3z"/></svg>
+          <span style="color:var(--text-1); font-weight:500;" id="bcCurrent">Forensics</span>
+        </div>
+
+        <!-- Title & Actions Row -->
+        <header class="page-header">
+          <h1 class="page-title" id="pageTitle">Forensics</h1>
+          <div class="header-actions">
+            <button class="btn-white btn-bell" id="btnBell" type="button" title="Forensic Alerts">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="bell-count tnum" id="bellCount">5</span>
+            </button>
+            <div class="notif-popover" id="notifPopover">
+              <div style="font-size:12.5px; font-weight:600; margin-bottom:8px;">Recent Forensic Alerts</div>
+              <div class="notif-row"><strong>Screen Wake (0.92)</strong> — Android D-2198 • 1,482 mV</div>
+              <div class="notif-row"><strong>ML-DSA-65 Seal</strong> — 1,286 events verified untampered</div>
+              <div class="notif-row"><strong>Network Burst (0.88)</strong> — nRF24L01 2.4 GHz spike</div>
+              <div class="notif-row"><strong>Thermal Slope</strong> — MLX90614 +0.38 °C/s on Pixel 8</div>
+              <div class="notif-row"><strong>Baseline Locked</strong> — Noise floor calibrated at 1.24 dB</div>
+            </div>
+
+            <button class="btn-white" id="btnFilters" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+              Filters
+            </button>
+
+            <button class="btn-primary" id="btnNewSession" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New session
+            </button>
+          </div>
+        </header>
+
+        <!-- ===================================================================
+             ROW 1: FOUR KPI METRIC CARDS
+             =================================================================== -->
+        <section class="kpi-grid" id="kpiSection">
+          <article class="card">
+            <div class="kpi-icon-tile">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="kpi-label">EM Peak Energy</div>
+            <div class="kpi-val-row">
+              <span class="kpi-val tnum" id="kpiEmVal">1,482 mV</span>
+              <span class="delta-pill delta-pos tnum">+8.4%</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="kpi-icon-tile">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="kpi-label">Frames Analyzed</div>
+            <div class="kpi-val-row">
+              <span class="kpi-val tnum" id="kpiFramesVal">1.94M</span>
+              <span class="delta-pill delta-pos tnum">+12.6%</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="kpi-icon-tile">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <div class="kpi-label">PQ Signed Events</div>
+            <div class="kpi-val-row">
+              <span class="kpi-val tnum" id="kpiSignedVal">1,286</span>
+              <span class="delta-pill delta-pos tnum">+5.2%</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="kpi-icon-tile">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+            </div>
+            <div class="kpi-label">Noise Floor</div>
+            <div class="kpi-val-row">
+              <span class="kpi-val tnum" id="kpiNoiseVal">1.24 dB</span>
+              <span class="delta-pill delta-neg tnum">-3.1%</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================================================================
+             ROW 2: THREE ANALYTICS CARDS (FUNNEL, SEMI-DONUT, TABBED BARS)
+             =================================================================== -->
+        <section class="row-2-grid" id="row2Section">
+          <!-- CARD A: Signal fusion funnel -->
+          <article class="card">
+            <div class="card-top-row">
+              <div>
+                <div class="card-label">Signal fusion funnel</div>
+                <div class="card-big-num tnum">
+                  <span id="funnelHeadline">96.4K</span>
+                  <span class="delta-pill delta-pos">+5.8%</span>
+                </div>
+              </div>
+              <select class="select-pill" id="funnelRangeSel">
+                <option value="30m">Last 30 mins</option>
+                <option value="15m">Last 15 mins</option>
+                <option value="all">This session</option>
+              </select>
+            </div>
+
+            <div class="funnel-wrap" id="funnelWrap">
+              <div class="funnel-tooltip" id="funnelTooltip"></div>
+              <svg id="funnelSvg" viewBox="0 0 420 175" width="100%" height="100%" preserveAspectRatio="none"></svg>
+            </div>
+
+            <div class="sub-cards-4" id="funnelSubCards">
+              <div class="sub-card"><div class="sub-card-lbl"><span class="dot-sq" style="background:var(--lime);"></span>Raw</div><div class="sub-card-val tnum" id="fVal0">96.4K</div></div>
+              <div class="sub-card"><div class="sub-card-lbl"><span class="dot-sq" style="background:var(--sky);"></span>Filtered</div><div class="sub-card-val tnum" id="fVal1">38.6K</div></div>
+              <div class="sub-card"><div class="sub-card-lbl"><span class="dot-sq" style="background:var(--violet);"></span>Inferred</div><div class="sub-card-val tnum" id="fVal2">14.1K</div></div>
+              <div class="sub-card"><div class="sub-card-lbl"><span class="dot-sq" style="background:var(--pink);"></span>Signed</div><div class="sub-card-val tnum" id="fVal3">5.2K</div></div>
+            </div>
+          </article>
+
+          <!-- CARD B: Events by modality (Semi-Donut Gauge) -->
+          <article class="card">
+            <div class="card-top-row">
+              <div>
+                <div class="card-label">Events by modality</div>
+                <div class="card-big-num tnum">
+                  <span id="modalityHeadline">24,880</span>
+                  <span class="delta-pill delta-pos">+8.4%</span>
+                </div>
+              </div>
+              <select class="select-pill" id="modalityRangeSel">
+                <option value="30m">Last 30 mins</option>
+                <option value="15m">Last 15 mins</option>
+                <option value="all">This session</option>
+              </select>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg id="gaugeSvg" viewBox="0 0 260 155" width="260" height="155"></svg>
+              <div class="gauge-center">
+                <div class="gauge-pct tnum" id="gaugeCenterPct">46%</div>
+                <div class="gauge-sub" id="gaugeCenterLbl">EM Near-Field</div>
+              </div>
+            </div>
+
+            <div class="legend-2x2" id="gaugeLegend">
+              <div class="leg-item" data-arc="0"><span class="leg-left"><span class="dot-sq" style="background:var(--lime);"></span>EM Near-Field</span><span class="leg-val tnum" id="mLeg0">11,400</span></div>
+              <div class="leg-item" data-arc="1"><span class="leg-left"><span class="dot-sq" style="background:var(--sky);"></span>RF 2.4 GHz</span><span class="leg-val tnum" id="mLeg1">7,620</span></div>
+              <div class="leg-item" data-arc="2"><span class="leg-left"><span class="dot-sq" style="background:var(--violet);"></span>Thermal IR</span><span class="leg-val tnum" id="mLeg2">3,180</span></div>
+              <div class="leg-item" data-arc="3"><span class="leg-left"><span class="dot-sq" style="background:var(--pink);"></span>Fused</span><span class="leg-val tnum" id="mLeg3">2,680</span></div>
+            </div>
+          </article>
+
+          <!-- CARD C: Tabbed Horizontal Bar List -->
+          <article class="card">
+            <div class="tab-strip">
+              <div class="tab-group" id="hbarTabs">
+                <button class="tab-btn is-active" data-htab="classes" type="button">Classes</button>
+                <button class="tab-btn" data-htab="sensors" type="button">Sensors</button>
+                <button class="tab-btn" data-htab="devices" type="button">Devices</button>
+              </div>
+              <span class="tab-meta-lbl">EVENTS</span>
+            </div>
+
+            <div class="hbar-list-wrap" id="hbarListWrap">
+              <div id="hbarRows" style="display:flex; flex-direction:column; gap:8px;"></div>
+              <div class="hbar-fade" id="hbarFade">
+                <button class="hbar-expand-btn" id="btnHbarExpand" type="button" title="Expand rows">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================================================================
+             ROW 3: TWO LARGE DUAL-PANEL CHARTS
+             =================================================================== -->
+        <section class="row-3-grid" id="row3Section">
+          <!-- LEFT CARD: Combo Bar + Line Chart -->
+          <article class="card">
+            <div class="card-top-row">
+              <div>
+                <div class="card-label">EM energy · Confidence 94.6%</div>
+                <div class="card-big-num tnum">
+                  <span id="comboHeadline">213.5K</span>
+                  <span class="delta-pill delta-pos">+9.4%</span>
+                </div>
+              </div>
+              <select class="select-pill" id="comboRangeSel">
+                <option value="session">This session</option>
+                <option value="day">Today</option>
+              </select>
+            </div>
+
+            <div class="chart-canvas-wrap">
+              <div class="chart-tooltip" id="comboTooltip"></div>
+              <canvas id="comboCanvas"></canvas>
+            </div>
+
+            <div class="sub-cards-2">
+              <div class="sub-card">
+                <div class="sub-card-lbl"><span class="dot-sq" style="background:var(--lime);"></span>EM energy · total</div>
+                <div class="sub-card-val tnum" id="comboSub0">217.7K</div>
+              </div>
+              <div class="sub-card">
+                <div class="sub-card-lbl"><span class="dot-sq" style="background:var(--sky);"></span>Confidence · average</div>
+                <div class="sub-card-val tnum" id="comboSub1">94.6%</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- RIGHT CARD: 3-Series Smooth Layered Area Chart -->
+          <article class="card">
+            <div class="card-top-row">
+              <div>
+                <div class="card-label" id="areaWindowLbl">Window 14:32</div>
+                <div class="card-big-num tnum" id="areaHeadline">9,100</div>
+              </div>
+              <select class="select-pill" id="areaRangeSel">
+                <option value="session">This session</option>
+                <option value="day">Today</option>
+              </select>
+            </div>
+
+            <div class="chart-canvas-wrap">
+              <canvas id="areaCanvas"></canvas>
+            </div>
+
+            <div class="sub-cards-3">
+              <div class="sub-card">
+                <div class="sub-card-lbl"><span class="dot-sq" style="background:var(--lime);"></span>EM Channel</div>
+                <div class="sub-card-val tnum" id="areaSub0">5,100</div>
+              </div>
+              <div class="sub-card">
+                <div class="sub-card-lbl"><span class="dot-sq" style="background:var(--sky);"></span>RF 2.4 GHz</div>
+                <div class="sub-card-val tnum" id="areaSub1">2,600</div>
+              </div>
+              <div class="sub-card">
+                <div class="sub-card-lbl"><span class="dot-sq" style="background:var(--violet);"></span>Thermal IR</div>
+                <div class="sub-card-val tnum" id="areaSub2">1,400</div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================================================================
+             ROW 4: FULL-WIDTH INTERACTIVE DATA TABLE CARD
+             =================================================================== -->
+        <section class="table-card" id="tableSection">
+          <div class="table-top-bar">
+            <div>
+              <div style="font-size:12px; color:var(--text-2);">Total Results</div>
+              <div style="font-size:14px; font-weight:600; color:var(--text-1);" class="tnum" id="tableCountLbl">80 events</div>
+            </div>
+
+            <div class="table-controls">
+              <select class="select-pill" id="filterSensor">
+                <option value="all">All sensors</option>
+                <option value="ADS1115 EM">ADS1115 EM</option>
+                <option value="nRF24L01 RF">nRF24L01 RF</option>
+                <option value="MLX90614 IR">MLX90614 IR</option>
+              </select>
+              <select class="select-pill" id="filterClass">
+                <option value="all">All classes</option>
+                <option value="Screen Wake">Screen Wake</option>
+                <option value="Network Burst">Network Burst</option>
+                <option value="High Processing">High Processing</option>
+                <option value="BLE Sync">BLE Sync</option>
+              </select>
+              <select class="select-pill" id="filterStatus">
+                <option value="all">All status</option>
+                <option value="Verified">Verified</option>
+                <option value="Pending">Pending</option>
+                <option value="Tampered">Tampered</option>
+              </select>
+              <div class="table-search-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input class="table-search" id="tableSearch" type="text" placeholder="Search" />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">
+                    <button class="chk-btn is-indet" id="masterChk" type="button" aria-label="Select all">–</button>
+                  </th>
+                  <th class="sortable" data-sort="title">Event / Target ▾</th>
+                  <th>Verification</th>
+                  <th>Classification</th>
+                  <th class="sortable" data-sort="date">Last verified ▾</th>
+                  <th class="sortable" data-sort="peakEm">Peak EM ▾</th>
+                  <th style="width:116px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1: NEW SESSION / LIVE SIMULATOR INJECTION
+       ======================================================================= -->
+  <div class="modal-backdrop" id="sessionModal">
+    <div class="modal-card">
+      <div class="modal-hd">
+        <span class="modal-title">New Forensic Session &amp; Live Injection</span>
+        <button class="sb-icon-btn" data-close-modal="sessionModal">&times;</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-2); margin-bottom:14px;">
+        Select input source or trigger a live ML-DSA signed event.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button class="btn-white" id="btnModeEsp32" style="flex:1; justify-content:center;">ESP32 • COM4</button>
+        <button class="btn-primary" id="btnModeSim" style="flex:1; justify-content:center;">Local • 10 Hz</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+        <button class="btn-white" data-inject="Screen Wake" style="justify-content:space-between;"><span style="display:inline-flex; align-items:center; gap:8px;"><img src="/icons/lightning.png" alt="" width="15" height="15" style="width:15px;height:15px;object-fit:contain;" />Inject Screen Wake Burst (EM 1,540 mV)</span><span class="delta-pill delta-pos">ML-DSA</span></button>
+        <button class="btn-white" data-inject="Network Burst" style="justify-content:space-between;"><span style="display:inline-flex; align-items:center; gap:8px;"><img src="/icons/network.png" alt="" width="15" height="15" style="width:15px;height:15px;object-fit:contain;" />Inject Network Burst (RF 68 hits/s)</span><span class="delta-pill delta-pos">ML-DSA</span></button>
+        <button class="btn-white" data-inject="High Processing" style="justify-content:space-between;"><span style="display:inline-flex; align-items:center; gap:8px;"><img src="/icons/fire.png" alt="" width="15" height="15" style="width:15px;height:15px;object-fit:contain;" />Inject High Processing (IR +0.42 °C/s)</span><span class="delta-pill delta-pos">ML-DSA</span></button>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn-white" data-close-modal="sessionModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: ML-DSA-65 CRYPTOGRAPHIC EVENT INSPECTOR
+       ======================================================================= -->
+  <div class="modal-backdrop" id="inspectModal">
+    <div class="modal-card">
+      <div class="modal-hd">
+        <span class="modal-title" id="inspectTitle">ML-DSA-65 Cryptographic Proof</span>
+        <button class="sb-icon-btn" data-close-modal="inspectModal">&times;</button>
+      </div>
+      <pre class="code-box" id="inspectCode"></pre>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="inspectStatus" style="font-size:12px; font-weight:600; color:#15803D;">✓ NIST FIPS 204 Signature Valid</span>
+        <button class="btn-primary" id="btnReverifyModal" type="button">Re-Verify Signature</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: QUICK SEARCH (⌘K)
+       ======================================================================= -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal-card" style="padding:14px;">
+      <input id="quickSearchInput" type="text" placeholder="Search events, sensors, or actions (e.g. 'Screen Wake', 'Inject')..." style="width:100%; padding:10px 12px; border:1px solid #E5E7EB; border-radius:10px; font-family:var(--font-sans); font-size:13.5px; outline:none; margin-bottom:10px;" />
+      <div id="quickSearchList" style="display:flex; flex-direction:column; gap:4px; max-height:240px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    (function () {
+      /* =====================================================================
+         1. STATE & REALISTIC AURA-TRACE DATA
+         ===================================================================== */
+      const state = {
+        mode: "ESP32 • COM4 • Live",
+        kpiEm: 1482,
+        kpiFrames: 1.94,
+        kpiSigned: 1286,
+        hbarTab: "classes",
+        hbarExpanded: false,
+        areaActiveIdx: 2, // Default to 3rd point ('14:32', matching 'Mar' in screenshot)
+        sortKey: "date",
+        sortAsc: false,
+        deletedCache: null,
+        events: [
+          { id: 1, checked: false, sensor: "ADS1115 EM", title: "Screen Wake · Android D-2198", status: "Verified", cls: "Screen Wake", date: "Dec 20, 2026 • 14:32", peakEm: 1482, hash: "9f4a18a0e4b181c2" },
+          { id: 2, checked: true,  sensor: "nRF24L01 RF", title: "Network Burst · Android D-2198", status: "Pending",  cls: "Network Burst", date: "Dec 20, 2026 • 14:31", peakEm: 940,  hash: "3a9e32d18c90c04b" },
+          { id: 3, checked: false, sensor: "MLX90614 IR", title: "High Processing · Pixel 8 Pro", status: "Verified", cls: "High Processing", date: "Dec 20, 2026 • 14:29", peakEm: 1120, hash: "7d1b9c20f12aa34f" },
+          { id: 4, checked: false, sensor: "nRF24L01 RF", title: "BLE Sync · iPhone 15 Pro", status: "Verified", cls: "BLE Sync", date: "Dec 20, 2026 • 14:27", peakEm: 510,  hash: "2e8c41a0d781f51a" },
+          { id: 5, checked: false, sensor: "ADS1115 EM", title: "Screen Wake · Galaxy S24", status: "Verified", cls: "Screen Wake", date: "Dec 20, 2026 • 14:25", peakEm: 1390, hash: "a4b211f0c8216e2d" },
+          { id: 6, checked: false, sensor: "MLX90614 IR", title: "High Processing · Android D-2198", status: "Tampered", cls: "High Processing", date: "Dec 20, 2026 • 14:22", peakEm: 1215, hash: "c8d499e1a0323b1f" },
+          { id: 7, checked: false, sensor: "nRF24L01 RF", title: "Network Burst · Pixel 8 Pro", status: "Verified", cls: "Network Burst", date: "Dec 20, 2026 • 14:19", peakEm: 785,  hash: "e1f277c4b8919a4c" },
+          { id: 8, checked: false, sensor: "ADS1115 EM", title: "Screen Wake · iPhone 15 Pro", status: "Verified", cls: "Screen Wake", date: "Dec 20, 2026 • 14:16", peakEm: 1410, hash: "b2a104f9e2104f3c" }
+        ]
+      };
+
+      const FUNNEL_DATA = {
+        "30m": { total: "96.4K", vals: ["96.4K", "38.6K", "14.1K", "5.2K"], pcts: [100, 40, 15, 5] },
+        "15m": { total: "51.2K", vals: ["51.2K", "22.1K", "8.4K", "3.1K"],  pcts: [100, 43, 16, 6] },
+        "all": { total: "194.8K", vals: ["194.8K", "74.0K", "29.2K", "11.4K"], pcts: [100, 38, 15, 6] }
+      };
+
+      const MODALITY_DATA = {
+        "30m": { total: "24,880", items: [
+          { name: "EM Near-Field", val: "11,400", pct: 46, color: "#8CE600" },
+          { name: "RF 2.4 GHz",    val: "7,620",  pct: 30, color: "#2E8BFF" },
+          { name: "Thermal IR",    val: "3,180",  pct: 13, color: "#B26BFF" },
+          { name: "Fused",         val: "2,680",  pct: 11, color: "#FF4D9A" }
+        ]},
+        "15m": { total: "12,410", items: [
+          { name: "EM Near-Field", val: "5,950", pct: 48, color: "#8CE600" },
+          { name: "RF 2.4 GHz",    val: "3,470", pct: 28, color: "#2E8BFF" },
+          { name: "Thermal IR",    val: "1,740", pct: 14, color: "#B26BFF" },
+          { name: "Fused",         val: "1,250", pct: 10, color: "#FF4D9A" }
+        ]},
+        "all": { total: "48,920", items: [
+          { name: "EM Near-Field", val: "21,520", pct: 44, color: "#8CE600" },
+          { name: "RF 2.4 GHz",    val: "15,650", pct: 32, color: "#2E8BFF" },
+          { name: "Thermal IR",    val: "6,850",  pct: 14, color: "#B26BFF" },
+          { name: "Fused",         val: "4,900",  pct: 10, color: "#FF4D9A" }
+        ]}
+      };
+
+      const HBAR_SVG = {
+        idle: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/></svg>',
+        ble: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>',
+        charge: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>',
+        audio: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="6" x2="16" y2="18"/><line x1="20" y1="10" x2="20" y2="14"/></svg>',
+        wave: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+        rf: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>',
+        temp: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>',
+        wifi: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
+        layers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+        phone: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+        chip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>'
+      };
+
+      const HBAR_DATA = {
+        classes: [
+          { name: "Screen Wake", pct: 39, icon: '<img src="/icons/lightning.png" alt="" width="16" height="16" style="width:16px;height:16px;object-fit:contain;display:block;" />' },
+          { name: "Network Burst", pct: 25, icon: '<img src="/icons/network.png" alt="" width="16" height="16" style="width:16px;height:16px;object-fit:contain;display:block;" />' },
+          { name: "High Processing", pct: 14, icon: '<img src="/icons/fire.png" alt="" width="16" height="16" style="width:16px;height:16px;object-fit:contain;display:block;" />' },
+          { name: "Idle Baseline", pct: 8, icon: HBAR_SVG.idle },
+          { name: "BLE Sync", pct: 7, icon: HBAR_SVG.ble },
+          { name: "Charging Coil", pct: 4, icon: HBAR_SVG.charge },
+          { name: "Audio DSP", pct: 3, icon: HBAR_SVG.audio }
+        ],
+        sensors: [
+          { name: "ADS1115 (LM358L EM)", pct: 46, icon: HBAR_SVG.wave },
+          { name: "nRF24L01 (2.4 GHz)", pct: 30, icon: HBAR_SVG.rf },
+          { name: "MLX90614 (IR Thermal)", pct: 15, icon: HBAR_SVG.temp },
+          { name: "ESP32 Wi-Fi Sniffer", pct: 6, icon: HBAR_SVG.wifi },
+          { name: "Fusion Attention", pct: 3, icon: HBAR_SVG.layers }
+        ],
+        devices: [
+          { name: "Android D-2198", pct: 44, icon: HBAR_SVG.phone },
+          { name: "Pixel 8 Pro", pct: 27, icon: HBAR_SVG.phone },
+          { name: "iPhone 15 Pro", pct: 17, icon: HBAR_SVG.phone },
+          { name: "Galaxy S24", pct: 8, icon: HBAR_SVG.phone },
+          { name: "IoT Test Node", pct: 4, icon: HBAR_SVG.chip }
+        ]
+      };
+
+      const COMBO_LABELS = ["14:00","14:05","14:10","14:15","14:20","14:25","14:30","14:35","14:40","14:45","14:50","14:55"];
+      const COMBO_BARS = [12.4, 14.1, 15.6, 14.4, 17.2, 18.8, 17.9, 20.1, 21.8, 20.9, 23.4, 24.8];
+      const COMBO_LINE = [3.1,  3.3,  3.5,  3.4,  3.8,  4.0,  3.9,  4.2,  4.4,  4.3,  4.6,  4.7];
+
+      const AREA_LABELS = ["14:20","14:26","14:32","14:38","14:44","14:50","14:56","15:02","15:08","15:14","15:20","15:26"];
+      const AREA_EM = [4200, 4600, 5100, 4800, 5600, 6200, 6000, 6800, 7400, 7100, 8000, 8600];
+      const AREA_RF = [2100, 2300, 2600, 2400, 2800, 3100, 2900, 3400, 3700, 3500, 4100, 4400];
+      const AREA_IR = [1100, 1250, 1400, 1300, 1500, 1750, 1650, 1950, 2150, 2050, 2450, 2700];
+
+      /* =====================================================================
+         2. TOAST HELPER
+         ===================================================================== */
+      function showToast(msg, undoFn) {
+        const stack = document.getElementById("toastStack");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.innerHTML = `<span>${msg}</span>`;
+        if (undoFn) {
+          const btn = document.createElement("button");
+          btn.className = "toast-undo";
+          btn.textContent = "Undo";
+          btn.onclick = () => { undoFn(); el.remove(); };
+          el.appendChild(btn);
+        }
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      /* =====================================================================
+         3. CARD A: CURVED MULTI-LAYER FUNNEL SVG
+         ===================================================================== */
+      function renderFunnel(rangeKey) {
+        const cfg = FUNNEL_DATA[rangeKey] || FUNNEL_DATA["30m"];
+        document.getElementById("funnelHeadline").textContent = cfg.total;
+        cfg.vals.forEach((v, i) => { document.getElementById(`fVal${i}`).textContent = v; });
+
+        const svg = document.getElementById("funnelSvg");
+        const W = 420, H = 175, mid = H / 2;
+        const xs = [0, 105, 210, 315, 420];
+        const halfH = [72, 34, 15, 7, 5];
+        const colors = ["#8CE600", "#2E8BFF", "#B26BFF", "#FF4D9A"];
+        const names = ["Raw", "Filtered", "Inferred", "Signed"];
+
+        let html = "";
+        for (let i = 0; i < 4; i++) {
+          const x0 = xs[i], x1 = xs[i + 1], mx = (x0 + x1) / 2;
+          const h0 = halfH[i], h1 = halfH[i + 1];
+
+          // Translucent outer echo ribbon
+          const e0 = Math.min(82, h0 + 14), e1 = Math.min(82, h1 + 12);
+          const echoPath = `M ${x0} ${mid - e0} C ${mx} ${mid - e0}, ${mx} ${mid - e1}, ${x1} ${mid - e1} L ${x1} ${mid + e1} C ${mx} ${mid + e1}, ${mx} ${mid + e0}, ${x0} ${mid + e0} Z`;
+          // Mid soft echo
+          const m0 = Math.min(78, h0 + 7), m1 = Math.min(78, h1 + 6);
+          const midPath = `M ${x0} ${mid - m0} C ${mx} ${mid - m0}, ${mx} ${mid - m1}, ${x1} ${mid - m1} L ${x1} ${mid + m1} C ${mx} ${mid + m1}, ${mx} ${mid + m0}, ${x0} ${mid + m0} Z`;
+          // Solid inner ribbon
+          const corePath = `M ${x0} ${mid - h0} C ${mx} ${mid - h0}, ${mx} ${mid - h1}, ${x1} ${mid - h1} L ${x1} ${mid + h1} C ${mx} ${mid + h1}, ${mx} ${mid + h0}, ${x0} ${mid + h0} Z`;
+
+          html += `
+            <g class="funnel-stage" data-idx="${i}" data-name="${names[i]}" data-val="${cfg.vals[i]}" data-pct="${cfg.pcts[i]}%" style="cursor:pointer;">
+              <path d="${echoPath}" fill="${colors[i]}" opacity="0.14"/>
+              <path d="${midPath}" fill="${colors[i]}" opacity="0.28"/>
+              <path d="${corePath}" fill="${colors[i]}"/>
+              <line x1="${x1}" y1="10" x2="${x1}" y2="${H - 10}" stroke="#FFFFFF" stroke-width="2" opacity="${i < 3 ? 0.9 : 0}"/>
+              <rect x="${mx - 22}" y="${mid - 11}" width="44" height="22" rx="11" fill="#FFFFFF" stroke="#ECEEF2" stroke-width="1"/>
+              <text x="${mx}" y="${mid + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#111827">${cfg.pcts[i]}%</text>
+            </g>
+          `;
+        }
+        svg.innerHTML = html;
+
+        const tt = document.getElementById("funnelTooltip");
+        const wrap = document.getElementById("funnelWrap");
+        svg.querySelectorAll(".funnel-stage").forEach(g => {
+          g.addEventListener("mousemove", e => {
+            const r = wrap.getBoundingClientRect();
+            tt.textContent = `${g.dataset.name}: ${g.dataset.val} frames (${g.dataset.pct})`;
+            tt.style.left = Math.min(r.width - 150, e.clientX - r.left + 10) + "px";
+            tt.style.top = Math.max(4, e.clientY - r.top - 30) + "px";
+            tt.style.opacity = "1";
+          });
+          g.addEventListener("mouseleave", () => { tt.style.opacity = "0"; });
+        });
+      }
+
+      /* =====================================================================
+         4. CARD B: 180-DEGREE SEGMENTED SEMI-DONUT GAUGE
+         ===================================================================== */
+      function renderGauge(rangeKey) {
+        const cfg = MODALITY_DATA[rangeKey] || MODALITY_DATA["30m"];
+        document.getElementById("modalityHeadline").textContent = cfg.total;
+        cfg.items.forEach((it, i) => { document.getElementById(`mLeg${i}`).textContent = it.val; });
+
+        const svg = document.getElementById("gaugeSvg");
+        const cx = 130, cy = 134, r = 96;
+        const gapDeg = 12;
+        const totalDeg = 180 - gapDeg * 3;
+        let curDeg = 180;
+
+        const polar = deg => {
+          const rad = (deg * Math.PI) / 180;
+          return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+        };
+
+        let html = "";
+        cfg.items.forEach((it, i) => {
+          const span = (it.pct / 100) * totalDeg;
+          const start = curDeg;
+          const end = curDeg - span;
+          const [x1, y1] = polar(start);
+          const [x2, y2] = polar(end);
+          html += `<path class="gauge-arc" data-arc="${i}" d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${it.color}" stroke-width="24" stroke-linecap="round" style="cursor:pointer; transition:opacity 0.16s ease;"/>`;
+          curDeg = end - gapDeg;
+        });
+        svg.innerHTML = html;
+
+        const setCenter = idx => {
+          const it = cfg.items[idx];
+          document.getElementById("gaugeCenterPct").textContent = `${it.pct}%`;
+          document.getElementById("gaugeCenterLbl").textContent = it.name;
+        };
+        setCenter(0);
+
+        svg.querySelectorAll(".gauge-arc").forEach(p => {
+          p.addEventListener("mouseenter", () => setCenter(Number(p.dataset.arc)));
+          p.addEventListener("click", () => setCenter(Number(p.dataset.arc)));
+        });
+        document.querySelectorAll("#gaugeLegend .leg-item").forEach(l => {
+          l.addEventListener("mouseenter", () => setCenter(Number(l.dataset.arc)));
+        });
+      }
+
+      /* =====================================================================
+         5. CARD C: TABBED HORIZONTAL BAR LIST
+         ===================================================================== */
+      function renderHbars() {
+        const list = HBAR_DATA[state.hbarTab];
+        const visible = state.hbarExpanded ? list : list.slice(0, 5);
+        const container = document.getElementById("hbarRows");
+        container.innerHTML = visible.map(row => `
+          <div class="hbar-row">
+            <div class="hbar-fill" style="width:${Math.min(100, row.pct * 2.1)}%;"></div>
+            <div class="hbar-left">
+              <span style="width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center; color:#4B5563; flex-shrink:0;">${row.icon}</span>
+              <span>${row.name}</span>
+            </div>
+            <div class="hbar-pct tnum">${row.pct}%</div>
+          </div>
+        `).join("");
+        document.getElementById("hbarFade").style.background = state.hbarExpanded
+          ? "transparent"
+          : "linear-gradient(180deg, rgba(246, 247, 248, 0) 0%, rgba(246, 247, 248, 0.94) 85%)";
+        document.getElementById("btnHbarExpand").style.transform = state.hbarExpanded ? "rotate(180deg)" : "none";
+      }
+
+      /* =====================================================================
+         6. ROW 3 LEFT: COMBO BAR + LINE CHART (HiDPI CANVAS)
+         ===================================================================== */
+      function setupHiDpi(id) {
+        const c = document.getElementById(id);
+        const r = c.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        c.width = Math.floor(r.width * dpr);
+        c.height = Math.floor(r.height * dpr);
+        const ctx = c.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: r.width, h: r.height, canvas: c };
+      }
+
+      let comboHoverIdx = -1;
+      function drawComboChart() {
+        const s = setupHiDpi("comboCanvas");
+        if (!s) return;
+        const { ctx, w, h } = s;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 38, padR = 36, padT = 14, padB = 26;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        // Horizontal grid lines & Y axes
+        ctx.font = "500 10.5px Inter, sans-serif";
+        ctx.fillStyle = "#9CA3AF";
+        const leftTicks = ["25.5K", "17K", "8.5K", "0"];
+        const rightTicks = ["6.0x", "4.0x", "2.0x", "0.0x"];
+        for (let i = 0; i < 4; i++) {
+          const y = padT + (ph * i) / 3;
+          ctx.strokeStyle = "#ECEEF2";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(leftTicks[i], padL - 7, y + 3);
+          ctx.textAlign = "left"; ctx.fillText(rightTicks[i], w - padR + 7, y + 3);
+        }
+
+        const step = pw / COMBO_BARS.length;
+        const barW = Math.min(18, step * 0.46);
+        const pts = [];
+
+        COMBO_BARS.forEach((v, i) => {
+          const cx = padL + step * i + step / 2;
+          const bh = (v / 25.5) * ph;
+          const bx = cx - barW / 2;
+          const by = padT + ph - bh;
+
+          ctx.fillStyle = i === comboHoverIdx ? "#79CC00" : "#8CE600";
+          ctx.beginPath();
+          ctx.roundRect(bx, by, barW, bh, 7);
+          ctx.fill();
+
+          ctx.fillStyle = "#9CA3AF";
+          ctx.textAlign = "center";
+          ctx.fillText(COMBO_LABELS[i], cx, h - 7);
+
+          const ly = padT + ph - (COMBO_LINE[i] / 6.0) * ph;
+          pts.push({ x: cx, y: ly });
+        });
+
+        // Smooth Electric Blue Line
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else {
+            const prev = pts[i - 1];
+            const mx = (prev.x + p.x) / 2;
+            ctx.bezierCurveTo(mx, prev.y, mx, p.y, p.x, p.y);
+          }
+        });
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 4.5; ctx.stroke();
+        ctx.strokeStyle = "#2E8BFF"; ctx.lineWidth = 2.2; ctx.stroke();
+
+        // White-haloed Blue Dots
+        pts.forEach((p, i) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, i === comboHoverIdx ? 4.8 : 3.4, 0, Math.PI * 2);
+          ctx.fillStyle = "#2E8BFF"; ctx.fill();
+          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.8; ctx.stroke();
+        });
+      }
+
+      /* =====================================================================
+         7. ROW 3 RIGHT: 3-SERIES SMOOTH LAYERED AREA CHART
+         ===================================================================== */
+      function drawAreaChart() {
+        const s = setupHiDpi("areaCanvas");
+        if (!s) return;
+        const { ctx, w, h } = s;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 38, padR = 14, padT = 14, padB = 26;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const maxVal = 16500;
+
+        ctx.font = "500 10.5px Inter, sans-serif";
+        ctx.fillStyle = "#9CA3AF";
+        ["16.5K", "11K", "5.5K", "0"].forEach((lbl, i) => {
+          const y = padT + (ph * i) / 3;
+          ctx.strokeStyle = "#ECEEF2"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.textAlign = "right"; ctx.fillText(lbl, padL - 7, y + 3);
+        });
+
+        const n = AREA_LABELS.length;
+        const xAt = i => padL + (i / (n - 1)) * pw;
+        const yAt = v => padT + ph - (v / maxVal) * ph;
+
+        // Stacked totals for 3 smooth layers
+        const s1 = AREA_EM;
+        const s2 = AREA_EM.map((v, i) => v + AREA_RF[i]);
+        const s3 = s2.map((v, i) => v + AREA_IR[i]);
+
+        const drawLayer = (arr, strokeCol, fillTop) => {
+          ctx.beginPath();
+          arr.forEach((v, i) => {
+            const x = xAt(i), y = yAt(v);
+            if (i === 0) ctx.moveTo(x, y);
+            else {
+              const px = xAt(i - 1), py = yAt(arr[i - 1]), mx = (px + x) / 2;
+              ctx.bezierCurveTo(mx, py, mx, y, x, y);
+            }
+          });
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.lineTo(xAt(n - 1), padT + ph);
+          ctx.lineTo(xAt(0), padT + ph);
+          ctx.closePath();
+          const g = ctx.createLinearGradient(0, padT, 0, padT + ph);
+          g.addColorStop(0, fillTop);
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = g;
+          ctx.fill();
+        };
+
+        drawLayer(s3, "#A855F7", "rgba(168, 85, 247, 0.16)");
+        drawLayer(s2, "#2E8BFF", "rgba(46, 139, 255, 0.18)");
+        drawLayer(s1, "#8CE600", "rgba(140, 230, 0, 0.22)");
+
+        // X Labels
+        ctx.fillStyle = "#9CA3AF"; ctx.textAlign = "center";
+        AREA_LABELS.forEach((lbl, i) => {
+          if (i % 2 === 0 || i === state.areaActiveIdx) ctx.fillText(lbl, xAt(i), h - 7);
+        });
+
+        // Vertical dashed crosshair at active index
+        const ax = xAt(state.areaActiveIdx);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(ax, padT); ctx.lineTo(ax, padT + ph); ctx.stroke();
+        ctx.restore();
+
+        // Crisp white-outlined dots on all 3 curves
+        [[s1, "#8CE600"], [s2, "#2E8BFF"], [s3, "#A855F7"]].forEach(([arr, col]) => {
+          ctx.beginPath();
+          ctx.arc(ax, yAt(arr[state.areaActiveIdx]), 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = col; ctx.fill();
+          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2; ctx.stroke();
+        });
+
+        // Update headline & bottom 3 sub-cards
+        const idx = state.areaActiveIdx;
+        document.getElementById("areaWindowLbl").textContent = `Window ${AREA_LABELS[idx]}`;
+        document.getElementById("areaHeadline").textContent = (AREA_EM[idx] + AREA_RF[idx] + AREA_IR[idx]).toLocaleString();
+        document.getElementById("areaSub0").textContent = AREA_EM[idx].toLocaleString();
+        document.getElementById("areaSub1").textContent = AREA_RF[idx].toLocaleString();
+        document.getElementById("areaSub2").textContent = AREA_IR[idx].toLocaleString();
+      }
+
+      /* =====================================================================
+         8. ROW 4: INTERACTIVE DATA TABLE
+         ===================================================================== */
+      function getFilteredEvents() {
+        const fs = document.getElementById("filterSensor").value;
+        const fc = document.getElementById("filterClass").value;
+        const ft = document.getElementById("filterStatus").value;
+        const q = document.getElementById("tableSearch").value.trim().toLowerCase();
+
+        let rows = state.events.filter(e =>
+          (fs === "all" || e.sensor === fs) &&
+          (fc === "all" || e.cls === fc) &&
+          (ft === "all" || e.status === ft) &&
+          (!q || e.title.toLowerCase().includes(q) || e.cls.toLowerCase().includes(q) || e.sensor.toLowerCase().includes(q))
+        );
+
+        rows.sort((a, b) => {
+          const av = a[state.sortKey], bv = b[state.sortKey];
+          if (typeof av === "number") return state.sortAsc ? av - bv : bv - av;
+          return state.sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+        });
+        return rows;
+      }
+
+      function renderTable() {
+        const rows = getFilteredEvents();
+        document.getElementById("tableCountLbl").textContent = `${rows.length + 72} events`;
+
+        const clsBadge = c => c === "Screen Wake" ? "cb-wake" : c === "Network Burst" ? "cb-net" : c === "High Processing" ? "cb-cpu" : "cb-ble";
+        const stDot = s => s === "Verified" ? "st-dot--ok" : s === "Pending" ? "st-dot--pend" : "st-dot--bad";
+
+        const tbody = document.getElementById("eventsTbody");
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>
+              <button class="chk-btn ${r.checked ? "is-checked" : ""}" data-chk="${r.id}" type="button">${r.checked ? "✓" : ""}</button>
+            </td>
+            <td>
+              <div class="row-title-cell">
+                <span class="row-icon-tile">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <span>${r.title}</span>
+              </div>
+            </td>
+            <td>
+              <button class="status-pill-btn" data-cycle-status="${r.id}" type="button" title="Click to cycle verification status">
+                <span class="st-dot ${stDot(r.status)}"></span>
+                <span>${r.status}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </td>
+            <td><span class="class-badge ${clsBadge(r.cls)}">${r.cls}</span></td>
+            <td class="tnum" style="color:var(--text-2);">${r.date}</td>
+            <td class="tnum" style="font-weight:500;">${r.peakEm.toLocaleString()} mV</td>
+            <td>
+              <div class="action-icons">
+                <button class="act-btn" data-del="${r.id}" title="Delete event">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                </button>
+                <button class="act-btn" data-inspect="${r.id}" title="Inspect ML-DSA-65 proof">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button class="act-btn" data-inspect="${r.id}" title="More options">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+
+        // Master checkbox state
+        const checkedCount = rows.filter(r => r.checked).length;
+        const mChk = document.getElementById("masterChk");
+        mChk.className = "chk-btn" + (checkedCount === rows.length && rows.length > 0 ? " is-checked" : checkedCount > 0 ? " is-indet" : "");
+        mChk.textContent = checkedCount === rows.length && rows.length > 0 ? "✓" : checkedCount > 0 ? "–" : "";
+
+        // Wire row events
+        tbody.querySelectorAll("[data-chk]").forEach(b => b.addEventListener("click", () => {
+          const ev = state.events.find(x => x.id === Number(b.dataset.chk));
+          if (ev) { ev.checked = !ev.checked; renderTable(); }
+        }));
+
+        tbody.querySelectorAll("[data-cycle-status]").forEach(b => b.addEventListener("click", () => {
+          const ev = state.events.find(x => x.id === Number(b.dataset.cycleStatus));
+          if (!ev) return;
+          const order = ["Verified", "Pending", "Tampered"];
+          ev.status = order[(order.indexOf(ev.status) + 1) % order.length];
+          renderTable();
+          showToast(ev.status === "Tampered" ? `Tamper alert flagged on ${ev.title}` : `Status updated to ${ev.status}`);
+        }));
+
+        tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+          const id = Number(b.dataset.del);
+          const idx = state.events.findIndex(x => x.id === id);
+          if (idx === -1) return;
+          const removed = state.events.splice(idx, 1)[0];
+          renderTable();
+          showToast(`Removed "${removed.title}"`, () => {
+            state.events.splice(idx, 0, removed);
+            renderTable();
+          });
+        }));
+
+        tbody.querySelectorAll("[data-inspect]").forEach(b => b.addEventListener("click", () => {
+          const ev = state.events.find(x => x.id === Number(b.dataset.inspect));
+          if (!ev) return;
+          document.getElementById("inspectTitle").textContent = `ML-DSA-65 Proof • ${ev.title}`;
+          document.getElementById("inspectCode").textContent = JSON.stringify({
+            event_id: `EV-${String(ev.id).padStart(4, "0")}`,
+            target: ev.title,
+            sensor_bus: ev.sensor,
+            classification: ev.cls,
+            peak_em_mv: ev.peakEm,
+            timestamp: ev.date,
+            sha256_chain_digest: ev.hash,
+            algorithm: "NIST FIPS 204 ML-DSA-65",
+            status: ev.status
+          }, null, 2);
+          const st = document.getElementById("inspectStatus");
+          st.textContent = ev.status === "Tampered" ? "Hash Chain Mismatch Detected" : "NIST FIPS 204 Signature Valid";
+          st.style.color = ev.status === "Tampered" ? "#B91C1C" : "#15803D";
+          document.getElementById("inspectModal").classList.add("is-open");
+        }));
+      }
+
+      /* =====================================================================
+         9. LIVE INJECTION & INTERACTIVE CONTROLS
+         ===================================================================== */
+      function injectLiveEvent(cls) {
+        const peak = cls === "Screen Wake" ? 1540 : cls === "Network Burst" ? 980 : 1245;
+        const sensor = cls === "Screen Wake" ? "ADS1115 EM" : cls === "Network Burst" ? "nRF24L01 RF" : "MLX90614 IR";
+        const ts = new Date().toTimeString().slice(0, 5);
+        state.events.unshift({
+          id: Date.now(),
+          checked: false,
+          sensor,
+          title: `${cls} · Android D-2198`,
+          status: "Verified",
+          cls,
+          date: `Dec 20, 2026 • ${ts}`,
+          peakEm: peak,
+          hash: Math.random().toString(16).slice(2, 18)
+        });
+        state.kpiEm = peak;
+        state.kpiSigned += 1;
+        document.getElementById("kpiEmVal").textContent = `${state.kpiEm.toLocaleString()} mV`;
+        document.getElementById("kpiSignedVal").textContent = state.kpiSigned.toLocaleString();
+        document.getElementById("navHomeBadge").textContent = String(152 + state.events.length - 8);
+        renderTable();
+        document.getElementById("sessionModal").classList.remove("is-open");
+        showToast(`Signed: ${cls} (${peak} mV)`);
+      }
+
+      // Sidebar & Header Controls
+      document.getElementById("btnCollapseSidebar").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("is-collapsed");
+        setTimeout(() => { drawComboChart(); drawAreaChart(); }, 240);
+      });
+
+      document.querySelectorAll("#modeSegBar .seg-btn").forEach(btn => btn.addEventListener("click", () => {
+        document.querySelectorAll("#modeSegBar .seg-btn").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        showToast(`Switched workspace view to ${btn.dataset.mode}`);
+      }));
+
+      document.querySelectorAll("#navList .nav-item").forEach(btn => btn.addEventListener("click", () => {
+        document.querySelectorAll("#navList .nav-item").forEach(b => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        document.getElementById("pageTitle").textContent = btn.dataset.nav;
+        document.getElementById("bcCurrent").textContent = btn.dataset.nav;
+        if (btn.dataset.scroll) {
+          const target = document.querySelector(btn.dataset.scroll);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }));
+
+      document.getElementById("btnBell").addEventListener("click", () => {
+        document.getElementById("notifPopover").classList.toggle("is-open");
+      });
+      document.getElementById("btnFilters").addEventListener("click", () => {
+        document.getElementById("tableSection").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("tableSearch").focus();
+      });
+
+      // Modals
+      document.getElementById("btnNewSession")?.addEventListener("click", () => document.getElementById("sessionModal").classList.add("is-open"));
+      document.getElementById("wsNodeCard")?.addEventListener("click", () => document.getElementById("sessionModal").classList.add("is-open"));
+      document.querySelectorAll("[data-close-modal]").forEach(b => b.addEventListener("click", () => {
+        document.getElementById(b.dataset.closeModal).classList.remove("is-open");
+      }));
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("click", e => {
+        if (e.target === m) m.classList.remove("is-open");
+      }));
+      document.querySelectorAll("[data-inject]").forEach(b => b.addEventListener("click", () => injectLiveEvent(b.dataset.inject)));
+      document.getElementById("btnModeEsp32")?.addEventListener("click", () => {
+        const sub = document.getElementById("wsNodeSub"); if (sub) sub.textContent = "ESP32 • COM4 • Live";
+        showToast("Connected to ESP32 (COM4)");
+      });
+      document.getElementById("btnModeSim")?.addEventListener("click", () => {
+        const sub = document.getElementById("wsNodeSub"); if (sub) sub.textContent = "Local • 10 Hz";
+        showToast("Switched to Local 10 Hz Stream");
+      });
+      document.getElementById("btnReverifyModal").addEventListener("click", () => showToast("ML-DSA-65 signature verified in 1.2 ms"));
+
+      // Range Dropdowns & Tabs
+      document.getElementById("funnelRangeSel").addEventListener("change", e => renderFunnel(e.target.value));
+      document.getElementById("modalityRangeSel").addEventListener("change", e => renderGauge(e.target.value));
+      document.querySelectorAll("#hbarTabs .tab-btn").forEach(b => b.addEventListener("click", () => {
+        document.querySelectorAll("#hbarTabs .tab-btn").forEach(x => x.classList.remove("is-active"));
+        b.classList.add("is-active");
+        state.hbarTab = b.dataset.htab;
+        renderHbars();
+      }));
+      document.getElementById("btnHbarExpand").addEventListener("click", () => {
+        state.hbarExpanded = !state.hbarExpanded;
+        renderHbars();
+      });
+
+      // Canvas Hover Scrubbing
+      const comboCanvas = document.getElementById("comboCanvas");
+      const comboTt = document.getElementById("comboTooltip");
+      comboCanvas.addEventListener("mousemove", e => {
+        const r = comboCanvas.getBoundingClientRect();
+        const x = e.clientX - r.left - 38;
+        const pw = r.width - 74;
+        const idx = Math.max(0, Math.min(COMBO_BARS.length - 1, Math.floor((x / pw) * COMBO_BARS.length)));
+        comboHoverIdx = idx;
+        comboTt.textContent = `${COMBO_LABELS[idx]} • EM ${COMBO_BARS[idx]}K • Conf ${(COMBO_LINE[idx] * 20).toFixed(1)}%`;
+        comboTt.style.left = Math.min(r.width - 180, e.clientX - r.left + 10) + "px";
+        comboTt.style.top = Math.max(4, e.clientY - r.top - 32) + "px";
+        comboTt.style.opacity = "1";
+        drawComboChart();
+      });
+      comboCanvas.addEventListener("mouseleave", () => { comboHoverIdx = -1; comboTt.style.opacity = "0"; drawComboChart(); });
+
+      const areaCanvas = document.getElementById("areaCanvas");
+      areaCanvas.addEventListener("mousemove", e => {
+        const r = areaCanvas.getBoundingClientRect();
+        const x = e.clientX - r.left - 38;
+        const pw = r.width - 52;
+        const idx = Math.max(0, Math.min(AREA_LABELS.length - 1, Math.round((x / pw) * (AREA_LABELS.length - 1))));
+        if (idx !== state.areaActiveIdx) { state.areaActiveIdx = idx; drawAreaChart(); }
+      });
+
+      // Table Filters, Search, Sort & Master Checkbox
+      ["filterSensor", "filterClass", "filterStatus"].forEach(id => document.getElementById(id).addEventListener("change", renderTable));
+      document.getElementById("tableSearch").addEventListener("input", renderTable);
+      document.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (state.sortKey === k) state.sortAsc = !state.sortAsc; else { state.sortKey = k; state.sortAsc = false; }
+        renderTable();
+      }));
+      document.getElementById("masterChk").addEventListener("click", () => {
+        const rows = getFilteredEvents();
+        const allChecked = rows.every(r => r.checked);
+        rows.forEach(r => { r.checked = !allChecked; });
+        renderTable();
+      });
+
+      // Quick Search Modal (⌘K)
+      const QUICK_ACTIONS = [
+        { lbl: "Inject Live Screen Wake Burst", fn: () => injectLiveEvent("Screen Wake") },
+        { lbl: "Inject Live Network Burst", fn: () => injectLiveEvent("Network Burst") },
+        { lbl: "Jump to Signal Fusion Funnel", fn: () => document.getElementById("row2Section").scrollIntoView({ behavior: "smooth" }) },
+        { lbl: "Jump to PQ Event Ledger Table", fn: () => document.getElementById("tableSection").scrollIntoView({ behavior: "smooth" }) }
+      ];
+      function openQuickSearch() {
+        document.getElementById("searchModal").classList.add("is-open");
+        const inp = document.getElementById("quickSearchInput");
+        inp.value = "";
+        renderQuickSearch("");
+        inp.focus();
+      }
+      function renderQuickSearch(q) {
+        const list = document.getElementById("quickSearchList");
+        const items = QUICK_ACTIONS.filter(a => a.lbl.toLowerCase().includes(q.toLowerCase()));
+        list.innerHTML = items.map((a, i) => `<button class="btn-white" data-qa="${i}" style="justify-content:space-between; width:100%;"><span>${a.lbl}</span><span class="kbd-badge">↵</span></button>`).join("");
+        list.querySelectorAll("[data-qa]").forEach(b => b.addEventListener("click", () => {
+          items[Number(b.dataset.qa)].fn();
+          document.getElementById("searchModal").classList.remove("is-open");
+        }));
+      }
+      document.getElementById("quickSearchInput").addEventListener("input", e => renderQuickSearch(e.target.value));
+      document.getElementById("btnQuickSearch").addEventListener("click", openQuickSearch);
+      window.addEventListener("keydown", e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openQuickSearch(); }
+        if (e.key === "Escape") document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("is-open"));
+      });
+
+      /* =====================================================================
+         10. INITIAL RENDER
+         ===================================================================== */
+      function renderAll() {
+        renderFunnel("30m");
+        renderGauge("30m");
+        renderHbars();
+        drawComboChart();
+        drawAreaChart();
+        renderTable();
+      }
+      window.addEventListener("load", renderAll);
+      window.addEventListener("resize", () => { drawComboChart(); drawAreaChart(); });
+    })();
+  </script>
+</body>
+</html>

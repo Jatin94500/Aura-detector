@@ -1,0 +1,242 @@
+{
+  "model_name": "AuraFusionNet",
+  "architecture": "Multi-Branch 1D-CNN (EM k=3,5 + RF k=3,5) + BiLSTM (Thermal) + Attention Gate",
+  "provenance": "synthetic_physics",
+  "dataset_csv": "aura_synthetic_dataset.csv",
+  "trained_at_utc": "2026-12-20T08:55:59Z",
+  "param_count": 61927,
+  "onnx_size_kb": 247.8,
+  "avg_latency_ms": 6.815,
+  "window_len": 30,
+  "fs_hz": 10,
+  "epochs": 25,
+  "train_devices": [
+    "Phone_A",
+    "Phone_B"
+  ],
+  "val_devices": [
+    "Phone_C"
+  ],
+  "test_devices": [
+    "Phone_D"
+  ],
+  "train_windows": 2800,
+  "val_windows": 1400,
+  "test_windows": 1400,
+  "best_val_accuracy": 1.0,
+  "test_accuracy": 1.0,
+  "classes": [
+    "Idle",
+    "Screen Wake",
+    "Network Burst",
+    "High Processing"
+  ],
+  "per_class": {
+    "Idle": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 350
+    },
+    "Screen Wake": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 350
+    },
+    "Network Burst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 350
+    },
+    "High Processing": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 350
+    }
+  },
+  "confusion_matrix": [
+    [
+      350,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      350,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      350,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      350
+    ]
+  ],
+  "mean_attention": {
+    "Idle": {
+      "em": 0.965,
+      "rf": 0.031,
+      "thermal": 0.004
+    },
+    "Screen Wake": {
+      "em": 0.994,
+      "rf": 0.005,
+      "thermal": 0.001
+    },
+    "Network Burst": {
+      "em": 0.002,
+      "rf": 0.996,
+      "thermal": 0.002
+    },
+    "High Processing": {
+      "em": 0.998,
+      "rf": 0.001,
+      "thermal": 0.001
+    }
+  },
+  "normalization": {
+    "em_scale": 2000.0,
+    "rf_scale": 100.0,
+    "temp_offset": 30.0,
+    "temp_scale": 10.0,
+    "delta_scale": 1.0
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.7142,
+      "val_acc": 0.8529
+    },
+    {
+      "epoch": 2,
+      "loss": 0.0896,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 3,
+      "loss": 0.0291,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 4,
+      "loss": 0.0145,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 5,
+      "loss": 0.0088,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 6,
+      "loss": 0.0075,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 7,
+      "loss": 0.0088,
+      "val_acc": 0.9986
+    },
+    {
+      "epoch": 8,
+      "loss": 0.0061,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 9,
+      "loss": 0.0044,
+      "val_acc": 0.9979
+    },
+    {
+      "epoch": 10,
+      "loss": 0.0027,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 11,
+      "loss": 0.0148,
+      "val_acc": 0.9793
+    },
+    {
+      "epoch": 12,
+      "loss": 0.0084,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 13,
+      "loss": 0.0039,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 14,
+      "loss": 0.0028,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 15,
+      "loss": 0.0031,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 16,
+      "loss": 0.0038,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 17,
+      "loss": 0.0031,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 18,
+      "loss": 0.0047,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 19,
+      "loss": 0.0027,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 20,
+      "loss": 0.0019,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 21,
+      "loss": 0.0019,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 22,
+      "loss": 0.0014,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 23,
+      "loss": 0.0013,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 24,
+      "loss": 0.0013,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 25,
+      "loss": 0.0027,
+      "val_acc": 1.0
+    }
+  ]
+}

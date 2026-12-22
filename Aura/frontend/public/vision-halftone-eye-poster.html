@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VISION — Halftone Eye Poster</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050506;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Crisp 1:1 Square Poster Container */
+    .poster {
+      position: relative;
+      width: min(94vmin, 920px);
+      height: min(94vmin, 920px);
+      background: #0b0b0c;
+      overflow: hidden;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+      user-select: none;
+    }
+
+    /* Pixel-crisp procedural canvas */
+    canvas#artCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* Vector registration markers, wordmarks, and micro-typography */
+    svg#vectorOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Subtle analog print edge vignette */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 44%,
+        rgba(0, 0, 0, 0) 56%,
+        rgba(0, 0, 0, 0.42) 100%
+      );
+    }
+  </style>
+</head>
+<body>
+  <main class="poster" aria-label="VISION Halftone Eye Graphic Poster">
+    <!-- Procedural Bayer-Dithered Eye + Electric Blue Glow + Film Grain -->
+    <canvas id="artCanvas" width="1000" height="1000"></canvas>
+
+    <!-- Crisp Vector Markers, Stylized Wordmarks & Micro-Typography -->
+    <svg id="vectorOverlay" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Brushed metallic silver gradient for footer wordmarks -->
+        <linearGradient id="chromeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#b8b8be" />
+          <stop offset="48%" stop-color="#7c7c82" />
+          <stop offset="55%" stop-color="#58585e" />
+          <stop offset="100%" stop-color="#a2a2a8" />
+        </linearGradient>
+
+        <linearGradient id="globeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#909096" />
+          <stop offset="100%" stop-color="#6d6d73" />
+        </linearGradient>
+      </defs>
+
+      <!-- Three Hollow White Square Registration Markers -->
+      <g fill="none" stroke="#e8e8ec" stroke-width="2.6" shape-rendering="crispEdges">
+        <!-- Top Center -->
+        <rect x="483" y="94" width="28" height="28" />
+        <!-- Bottom Left -->
+        <rect x="255" y="594" width="28" height="28" />
+        <!-- Bottom Right -->
+        <rect x="717" y="594" width="28" height="28" />
+      </g>
+
+      <!-- ==================== FOOTER WORDMARKS ==================== -->
+
+      <!-- 1. Left Mark: Cloud/Crest Icon + Micro Caption + Slanted Chrome Script -->
+      <g transform="translate(212, 822)">
+        <path
+          d="M28,17 C22,17 18,14 19,11 C15,10 15,6 20,6 C22,3 28,3 31,5 C35,3 41,4 42,8 C47,8 48,13 43,15 C42,17 37,18 33,17 Z"
+          fill="none"
+          stroke="#8a8a90"
+          stroke-width="1.3"
+        />
+        <text x="64" y="10" fill="#8b8b91" font-size="6.4" letter-spacing="0.6" font-weight="600">
+          JUST A MOTION
+        </text>
+        <text x="64" y="18" fill="#77777d" font-size="6.1" letter-spacing="0.5">
+          I SEE IT IN MY SIGHT
+        </text>
+
+        <text
+          x="2"
+          y="44"
+          font-family="'Times New Roman', Georgia, serif"
+          font-style="italic"
+          font-weight="900"
+          font-size="25"
+          letter-spacing="-1.6"
+          fill="url(#chromeGrad)"
+          stroke="#c8c8ce"
+          stroke-width="0.6"
+          transform="skewX(-18)"
+        >
+          DIMENSIONS
+        </text>
+        <path
+          d="M4,47 Q78,42 162,46"
+          fill="none"
+          stroke="#7e7e84"
+          stroke-width="1.1"
+          opacity="0.7"
+        />
+      </g>
+
+      <!-- 2. Center Mark: Warped Liquid-Serif "VISION^T" -->
+      <g transform="translate(424, 822)" fill="url(#chromeGrad)">
+        <!-- V -->
+        <path d="M6,5 L19,5 L32,39 L44,5 L51,5 L35,46 L25,46 Z" />
+        <!-- I -->
+        <path d="M51,12 L59,12 L59,47 L51,47 Z" />
+        <!-- S -->
+        <path d="M62,38 C64,45 72,49 81,48 C90,47 96,42 96,35 C96,28 90,25 81,23 C73,21 70,19 70,16 C70,13 73,11 78,11 C83,11 86,14 88,18 L95,15 C92,9 86,6 78,6 C68,6 62,11 62,18 C62,25 68,28 77,30 C85,32 88,33 88,37 C88,40 85,42 80,42 C74,42 70,39 69,35 Z" />
+        <!-- I -->
+        <path d="M98,13 L106,13 L106,46 L98,46 Z" />
+        <!-- O -->
+        <path fill-rule="evenodd" d="M126,11 C138,11 146,19 146,30 C146,41 138,48 126,48 C114,48 106,41 106,30 C106,19 114,11 126,11 Z M126,18 C119,18 115,23 115,30 C115,37 119,42 126,42 C133,42 137,37 137,30 C137,23 133,18 126,18 Z" />
+        <!-- N -->
+        <path d="M148,13 L156,13 L169,34 L169,11 L176,11 L176,45 L168,45 L155,24 L155,46 L148,46 Z" />
+        <!-- Superscript T -->
+        <text x="179" y="17" font-size="13" font-weight="700" font-family="Arial, sans-serif">T</text>
+      </g>
+
+      <!-- 3. Right Mark: Geometric Angular K-Arrow Emblem + Bold "GLOBE" -->
+      <g transform="translate(607, 830)" fill="url(#globeGrad)">
+        <path d="M1,4 L18,4 C25,4 30,7 31,13 L23,13 C22,10 19,9 15,9 L9,9 L9,33 L1,33 Z" />
+        <path d="M12,15 L21,15 L32,33 L22,33 L15,21 L12,21 Z" />
+        <text
+          x="38"
+          y="33"
+          font-family="Arial, Helvetica, sans-serif"
+          font-weight="800"
+          font-size="37"
+          letter-spacing="1.2"
+        >
+          GLOBE
+        </text>
+      </g>
+
+      <!-- ==================== MICRO-TYPOGRAPHY CREDITS ==================== -->
+      <g
+        font-family="'Courier New', Courier, monospace"
+        font-size="5.3"
+        fill="#9a9aa0"
+        letter-spacing="0.25"
+      >
+        <!-- Column 1 (Right-aligned at x=279) -->
+        <text x="279" y="902" text-anchor="end">OPTICAL HALFTONE SERIES • ARCHIVE EDITION 04 / NON-INVASIVE VISUAL FIELD</text>
+        <text x="279" y="910" text-anchor="end">ALL RIGHTS RESERVED • PRINTED IN MONOCHROME + COBALT</text>
+
+        <!-- Column 2 (Right-aligned at x=492) -->
+        <text x="492" y="902" text-anchor="end">MATRIX DITHERING 4X4 ORDERED THRESHOLD • CALIBRATION TARGET REF. 2026-V04</text>
+        <text x="492" y="910" text-anchor="end">SPECTRAL RING 450NM BLUE OVERLAY • FIDUCIAL ALIGNMENT POINTS [01 / 02 / 03]</text>
+        <text x="492" y="920" text-anchor="end">FIG. 01</text>
+        <text x="492" y="928" text-anchor="end">VISION SERIES / PLATE IV</text>
+        <text x="492" y="936" text-anchor="end">REV. 02</text>
+
+        <!-- Column 3 (Left-aligned at x=508) -->
+        <text x="508" y="902">1. EYE APERTURE — PROCEDURAL LUMINANCE FIELD WITH BILATERAL LID CONTOUR &amp; IRIS TEXTURE.</text>
+        <text x="508" y="910">2. HALFTONE GRID — ORDERED BAYER SCREENING RENDERED ON DISCRETE 4PX BITMAP LATTICE.</text>
+        <text x="508" y="920">GRID: 250 X 250</text>
+        <text x="508" y="928">DITHER: BAYER-16 / COBALT BLOOM</text>
+        <text x="508" y="936">STATUS: VERIFIED</text>
+
+        <!-- Column 4 (Left-aligned at x=690 with cobalt-blue accent) -->
+        <text x="690" y="902">
+          SYSTEM SPEC: <tspan fill="#3a54ff">OPTICAL REGISTRATION RING</tspan> • EDITION 2026
+        </text>
+        <text x="690" y="910">STUDIO ARCHIVE — GLOBE / VISION</text>
+      </g>
+    </svg>
+
+    <div class="vignette"></div>
+  </main>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", function renderVisionPoster() {
+      const canvas = document.getElementById("artCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;   // 1000
+      const H = canvas.height;  // 1000
+
+      // 1. Matte Charcoal-Black Base
+      ctx.fillStyle = "#0b0b0c";
+      ctx.fillRect(0, 0, W, H);
+
+      // Deterministic 2D hash for repeatable organic noise & print grain
+      function hash2D(x, y) {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      // Smooth 2D value noise
+      function valueNoise(x, y) {
+        const xi = Math.floor(x);
+        const yi = Math.floor(y);
+        const xf = x - xi;
+        const yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf);
+        const v = yf * yf * (3 - 2 * yf);
+
+        const a = hash2D(xi, yi);
+        const b = hash2D(xi + 1, yi);
+        const c = hash2D(xi, yi + 1);
+        const d = hash2D(xi + 1, yi + 1);
+
+        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+      }
+
+      // 3-octave fractal Brownian motion (fBm)
+      function fbm(x, y) {
+        return (
+          0.55 * valueNoise(x, y) +
+          0.30 * valueNoise(x * 2.1 + 13.7, y * 2.1 + 7.3) +
+          0.15 * valueNoise(x * 4.3 + 31.1, y * 4.3 + 19.4)
+        );
+      }
+
+      function clamp(v, min = 0, max = 1) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      // 4x4 Ordered Bayer Threshold Matrix
+      const BAYER4 = [
+        [ 0,  8,  2, 10],
+        [12,  4, 14,  6],
+        [ 3, 11,  1,  9],
+        [15,  7, 13,  5]
+      ];
+
+      // 2. Anatomical Eye Luminance Field (normalized 0..1 coordinates)
+      function getEyeLuminance(nx, ny) {
+        const cx = 0.505;
+        const cy = 0.432;
+        const angle = -0.095; // ~ -5.5 deg natural tilt
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+
+        const dx = nx - cx;
+        const dy = ny - cy;
+        const u = dx * cosA - dy * sinA;
+        const v = dx * sinA + dy * cosA;
+
+        // Almond aperture half-width
+        const rx = 0.258;
+        const t = u / rx;
+
+        let insideEye = false;
+        let yTop = 0;
+        let yBot = 0;
+
+        if (Math.abs(t) < 1.0) {
+          const baseArch = Math.max(0, 1 - t * t);
+          yTop = -0.146 * Math.pow(baseArch, 0.74) * (1 - 0.14 * t);
+          yBot =  0.114 * Math.pow(baseArch, 0.84) * (1 + 0.08 * t);
+
+          // Inner tear-duct caruncle dip on left corner
+          if (t < -0.78) {
+            const duct = smoothstep(-0.78, -0.98, t);
+            yBot += 0.012 * duct * (1 - duct);
+          }
+
+          if (v > yTop && v < yBot) {
+            insideEye = true;
+          }
+        }
+
+        const nFine = fbm(nx * 24, ny * 24);
+        const nBroad = fbm(nx * 7 + 4.2, ny * 7 + 1.8);
+
+        let lum = 0.0;
+
+        if (insideEye) {
+          // Bright shaded sclera (forms dense pinholed fields in Bayer matrix)
+          const edgeFade = smoothstep(1.0, 0.62, Math.abs(t));
+          const upperShadow = smoothstep(yTop, yTop + 0.042, v);
+          const lowerShade = smoothstep(yBot, yBot - 0.028, v);
+
+          lum = 0.90 * (0.42 + 0.58 * edgeFade) * (0.36 + 0.64 * upperShadow) * (0.68 + 0.32 * lowerShade);
+          if (t < -0.68) {
+            lum *= 0.62 + 0.38 * smoothstep(-0.98, -0.68, t);
+          }
+
+          // Dark circular iris & pupil
+          const ix = 0.495;
+          const iy = 0.404;
+          const ir = 0.104;
+          const idx = nx - ix;
+          const idy = ny - iy;
+          const rIris = Math.hypot(idx, idy);
+
+          if (rIris < ir * 1.04) {
+            const irisBlend = smoothstep(ir * 1.04, ir * 0.92, rIris);
+            const theta = Math.atan2(idy, idx);
+
+            const fibers = 0.5 + 0.5 * Math.sin(theta * 26 + nFine * 4.5);
+            const lowerRightGlow = Math.max(0, Math.cos(theta - 0.65)) * 0.15;
+
+            let irisLum = 0.14 + 0.14 * fibers + lowerRightGlow;
+
+            // Dark outer limbal ring
+            if (rIris > ir * 0.78) {
+              irisLum *= 0.45;
+            }
+
+            // Dark central pupil
+            const pupilR = ir * 0.43;
+            const pupilMask = smoothstep(pupilR * 1.15, pupilR * 0.80, rIris);
+            irisLum = irisLum * (1 - pupilMask) + 0.04 * pupilMask;
+
+            // Upper-lid shadow across top of iris
+            irisLum *= 0.55 + 0.45 * smoothstep(yTop, yTop + 0.06, v);
+
+            // Specular catchlight flecks inside iris
+            const glint1 = Math.hypot(nx - (ix + 0.036), ny - (iy + 0.015));
+            const glint2 = Math.hypot(nx - (ix - 0.025), ny - (iy + 0.038));
+            if (glint1 < 0.017) irisLum += 0.34 * (1 - glint1 / 0.017);
+            if (glint2 < 0.012) irisLum += 0.22 * (1 - glint2 / 0.012);
+
+            lum = lum * (1 - irisBlend) + irisLum * irisBlend;
+          }
+        } else {
+          // Eyelid folds & wide horizontal orbital halftone cloud
+          const clampedT = clamp(t, -1, 1);
+          const archRef = Math.max(0, 1 - clampedT * clampedT);
+          const refTop = -0.146 * Math.pow(archRef, 0.74) * (1 - 0.14 * clampedT);
+          const refBot =  0.114 * Math.pow(archRef, 0.84) * (1 + 0.08 * clampedT);
+
+          const ex = (nx - 0.495) / 0.44;
+          const ey = (ny - 0.425) / 0.275;
+          const radialDist = Math.hypot(ex, ey);
+
+          let cloud = Math.pow(clamp(1 - radialDist, 0, 1), 1.75) * 0.62;
+          cloud *= (0.45 + 0.95 * nBroad);
+
+          if (Math.abs(t) < 1.18) {
+            const distBelow = v - refBot;
+            if (distBelow >= 0 && distBelow < 0.14) {
+              const lowerRim = Math.exp(-distBelow * 16) * 0.52 * smoothstep(1.18, 0.75, Math.abs(t));
+              cloud = Math.max(cloud, lowerRim + 0.12 * nFine);
+            }
+
+            const distAbove = refTop - v;
+            if (distAbove >= 0 && distAbove < 0.13) {
+              const lashShadow = smoothstep(0.0, 0.022, distAbove);
+              const upperFold = Math.exp(-Math.pow((distAbove - 0.042) / 0.038, 2)) * 0.36;
+              cloud = cloud * (0.25 + 0.75 * lashShadow) + upperFold * smoothstep(1.1, 0.6, Math.abs(t));
+            }
+          }
+
+          const hardMask = smoothstep(1.06, 0.62, radialDist + (nBroad - 0.5) * 0.22);
+          lum = cloud * hardMask;
+
+          // Subtle row of isolated dots just above the top of the blue ring
+          if (ny > 0.155 && ny < 0.18 && Math.abs(nx - 0.497) < 0.05) {
+            lum = Math.max(lum, 0.075);
+          }
+        }
+
+        lum += (nFine - 0.5) * 0.045;
+        return clamp(lum, 0, 0.96);
+      }
+
+      // 3. Render Ordered 4x4 Bayer Dithered Eye on Discrete 4px Pixel Lattice (250x250)
+      const PIXEL = 4;
+      const cols = Math.floor(W / PIXEL);
+      const rows = Math.floor(H / PIXEL);
+
+      for (let gy = 32; gy < 185; gy++) {
+        for (let gx = 16; gx < cols - 16; gx++) {
+          const nx = (gx + 0.5) / cols;
+          const ny = (gy + 0.5) / rows;
+
+          const lum = getEyeLuminance(nx, ny);
+          const threshold = (BAYER4[gy & 3][gx & 3] + 0.5) / 16.0;
+
+          if (lum > threshold) {
+            const alpha = lum < 0.14 ? 0.72 : lum < 0.4 ? 0.88 : 0.97;
+            ctx.fillStyle = `rgba(202, 202, 207, ${alpha})`;
+            ctx.fillRect(gx * PIXEL, gy * PIXEL, PIXEL, PIXEL);
+          }
+        }
+      }
+
+      // 4. Glowing Electric Cobalt-Blue Circle (3-Pass Bloom)
+      const ringX = 497;
+      const ringY = 404;
+      const ringR = 222;
+
+      ctx.save();
+      // Pass 1: Outer wide bloom
+      ctx.beginPath();
+      ctx.arc(ringX, ringY, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(22, 38, 255, 0.42)";
+      ctx.lineWidth = 10;
+      ctx.shadowColor = "rgba(22, 42, 255, 0.95)";
+      ctx.shadowBlur = 26;
+      ctx.stroke();
+
+      // Pass 2: Mid vivid cobalt stroke
+      ctx.beginPath();
+      ctx.arc(ringX, ringY, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(38, 60, 255, 0.92)";
+      ctx.lineWidth = 3.8;
+      ctx.shadowColor = "rgba(44, 72, 255, 1)";
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+
+      // Pass 3: Crisp bright inner core
+      ctx.beginPath();
+      ctx.arc(ringX, ringY, ringR, 0, Math.PI * 2);
+      ctx.strokeStyle = "#5c76ff";
+      ctx.lineWidth = 1.4;
+      ctx.shadowBlur = 0;
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Glowing Electric-Blue 5-Ray Stylized Lash / Calyx Glyph
+      function drawBlueEmblem(targetCtx) {
+        const bx = 497;
+        const by = 686;
+
+        function taperedCurve(x0, y0, cx1, cy1, x1, y1, wStart, wEnd) {
+          const steps = 28;
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const mt = 1 - t;
+            const px = mt * mt * x0 + 2 * mt * t * cx1 + t * t * x1;
+            const py = mt * mt * y0 + 2 * mt * t * cy1 + t * t * y1;
+            const r = (wStart * mt + wEnd * t) * 0.5;
+            // Snap to 2px bitmap feel
+            const sx = Math.round(px / 2) * 2;
+            const sy = Math.round(py / 2) * 2;
+            targetCtx.beginPath();
+            targetCtx.arc(sx, sy, Math.max(1.2, r), 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+        }
+
+        // Two upward-sweeping tapered crescent wings
+        taperedCurve(bx, by, 444, 682, 398, 653, 13, 1.5);
+        taperedCurve(bx, by, 550, 682, 596, 653, 13, 1.5);
+        // Three downward tapering rays
+        taperedCurve(bx, by + 2, 456, 700, 424, 728, 12, 2.0);
+        taperedCurve(bx, by + 2, 538, 700, 570, 728, 12, 2.0);
+        taperedCurve(bx, by + 2, bx, 720, bx, 752, 11.5, 2.2);
+      }
+
+      ctx.save();
+      // Pass 1: Deep blue aura halo
+      ctx.fillStyle = "rgba(18, 34, 255, 0.75)";
+      ctx.shadowColor = "rgba(24, 44, 255, 1)";
+      ctx.shadowBlur = 34;
+      drawBlueEmblem(ctx);
+
+      // Pass 2: Intense electric blue core
+      ctx.fillStyle = "#2034ff";
+      ctx.shadowColor = "rgba(40, 64, 255, 0.95)";
+      ctx.shadowBlur = 12;
+      drawBlueEmblem(ctx);
+
+      // Pass 3: Bright inner center
+      ctx.fillStyle = "#3b52ff";
+      ctx.shadowBlur = 0;
+      drawBlueEmblem(ctx);
+      ctx.restore();
+
+      // 6. Fine Monochrome Analog Print Grain Overlay
+      const imgData = ctx.getImageData(0, 0, W, H);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const px = (i >> 2) % W;
+        const py = (i >> 2) / W | 0;
+        const g = (hash2D(px * 0.73, py * 0.91) - 0.5) * 14;
+        data[i]     = clamp(data[i]     + g, 0, 255);
+        data[i + 1] = clamp(data[i + 1] + g, 0, 255);
+        data[i + 2] = clamp(data[i + 2] + g, 0, 255);
+      }
+      ctx.putImageData(imgData, 0, 0);
+    });
+  </script>
+</body>
+</html>

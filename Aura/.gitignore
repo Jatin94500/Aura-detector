@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build artifacts
+frontend/dist/
+dist/
+*.log
+
+# Local runtime state & private cryptographic keys (never commit secrets or >100MB DBs)
+data/*.sqlite3
+data/*.sqlite3-shm
+data/*.sqlite3-wal
+data/chains/
+data/keys/
+data/exports/
+data/tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp

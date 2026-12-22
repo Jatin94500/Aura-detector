@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA-TRACE — Multi-Modal Forensic Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-base: #121214;
+      --bg-deep: #0b0b0d;
+      --text-primary: #f2f2f5;
+      --text-secondary: #b6b6bc;
+      --text-muted: #96969c;
+      --btn-bg: #f5f5f7;
+      --btn-text: #121214;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Main Full-Viewport Hero Stage */
+    .hero-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 640px;
+      background: radial-gradient(
+        ellipse 75% 68% at 50% 42%,
+        #19191d 0%,
+        #121214 52%,
+        #0b0b0d 100%
+      );
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Full-bleed Centerpiece Monochrome Artwork Layer */
+    .artwork-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .artwork-svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #leftHandGroup, #rightHandGroup {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Deep Atmospheric Vignette */
+    .vignette-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 82% 76% at 50% 48%,
+        rgba(14, 14, 16, 0) 42%,
+        rgba(10, 10, 12, 0.52) 78%,
+        rgba(8, 8, 10, 0.88) 100%
+      );
+    }
+
+    /* Centered Top Navigation Bar (~34px from top) */
+    .top-nav {
+      position: relative;
+      z-index: 10;
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      padding: 4px 8px;
+    }
+
+    .brand-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      color: #f4f4f6;
+      text-decoration: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .brand-emblem:hover {
+      opacity: 0.85;
+      transform: scale(1.04);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+      cursor: pointer;
+      letter-spacing: -0.005em;
+      transition: color 0.2s ease;
+      padding: 4px 2px;
+    }
+
+    .nav-link:hover {
+      color: #ffffff;
+    }
+
+    .nav-link--bright {
+      color: #ececf0;
+      font-weight: 500;
+    }
+
+    /* Centered Hero Copy Block (Upper-Middle Area) */
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      margin-top: clamp(42px, 7.5vh, 88px);
+      text-align: center;
+      max-width: 680px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-headline {
+      font-size: clamp(36px, 4.4vw, 62px);
+      font-weight: 500;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      color: var(--text-primary);
+      text-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-headline span {
+      display: block;
+    }
+
+    .hero-subtitle {
+      margin-top: 20px;
+      font-size: clamp(13px, 1.05vw, 14.5px);
+      line-height: 1.55;
+      font-weight: 400;
+      color: var(--text-secondary);
+      letter-spacing: -0.005em;
+      max-width: 440px;
+    }
+
+    .hero-subtitle span {
+      display: block;
+    }
+
+    /* Centered Primary CTA Button */
+    .cta-button {
+      margin-top: 26px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 9px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .cta-button:hover {
+      background-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(255, 255, 255, 0.12);
+    }
+
+    .cta-button:active {
+      transform: translateY(0px);
+    }
+
+    .cta-arrow {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.22s ease;
+    }
+
+    .cta-button:hover .cta-arrow {
+      transform: translate(1.5px, -1.5px);
+    }
+
+    /* Full-Screen Procedural Monochrome Analog Film Grain Canvas */
+    #grainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0.22;
+      mix-blend-mode: overlay;
+    }
+
+    /* Unobtrusive Monochrome Modal / Status Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 8, 10, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #141417;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8);
+      transform: translateY(10px) scale(0.985);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #96969c;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #d4d4d8;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #f4f4f6;
+      margin-bottom: 10px;
+    }
+
+    .modal-body {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #a8a8ae;
+      margin-bottom: 20px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .status-item {
+      background: #1b1b1f;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+
+    .status-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #84848a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .status-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #f2f2f5;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d4d4d8;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .modal-btn-secondary:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .modal-btn-primary {
+      background: #f5f5f7;
+      border: none;
+      color: #121214;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .modal-btn-primary:hover {
+      background: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      .top-nav {
+        margin-top: 22px;
+        gap: 14px;
+      }
+      .nav-links {
+        gap: 14px;
+      }
+      .nav-link {
+        font-size: 12px;
+      }
+      .hero-content {
+        margin-top: 38px;
+      }
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="hero-stage" id="heroStage">
+    <!-- 1. Centered Top Navigation Bar -->
+    <nav class="top-nav" aria-label="Primary Navigation">
+      <!-- Minimalist Rounded Arch/Dome AURA-TRACE Sensing Emblem -->
+      <a href="#top" class="brand-emblem" aria-label="AURA-TRACE Home" data-modal="overview">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer rounded dome/arch -->
+          <path d="M5.5 20.5V13.5C5.5 8.80558 9.30558 5 14 5C18.6944 5 22.5 8.80558 22.5 13.5V20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <!-- Inner passive sensing arc -->
+          <path d="M9.5 20.5V13.8C9.5 11.3147 11.5147 9.3 14 9.3C16.4853 9.3 18.5 11.3147 18.5 13.8V20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.72" />
+          <!-- Grounded horizon base -->
+          <path d="M3.5 20.5H24.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </a>
+
+      <ul class="nav-links">
+        <li><button class="nav-link" type="button" data-modal="overview">Overview</button></li>
+        <li><button class="nav-link" type="button" data-modal="architecture">Architecture</button></li>
+        <li><button class="nav-link" type="button" data-modal="hardware">Hardware</button></li>
+        <li><button class="nav-link nav-link--bright" type="button" data-modal="console">Console</button></li>
+      </ul>
+    </nav>
+
+    <!-- 2. Centered Hero Copy & Primary CTA -->
+    <section class="hero-content">
+      <h1 class="hero-headline">
+        <span>Revealing digital</span>
+        <span>activity in an</span>
+        <span>encrypted</span>
+        <span>world</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        <span>Bridging physical side-channels and edge AI,</span>
+        <span>where verifiable forensic timelines are forged</span>
+      </p>
+
+      <button class="cta-button" type="button" data-modal="console">
+        <span>Launch Console</span>
+        <svg class="cta-arrow" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M3.2 8.8L8.8 3.2M8.8 3.2H4.2M8.8 3.2V7.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- 3. Full-Bleed Centerpiece Monochrome Reaching Hands Artwork -->
+    <div class="artwork-layer" aria-hidden="true">
+      <svg class="artwork-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Soft atmospheric bloom for the luminous white hand highlights -->
+          <filter id="softBloom" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="24" />
+          </filter>
+          <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="9" />
+          </filter>
+          <filter id="softEdge" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
+
+          <!-- Left Sleeve Fade & Drape Gradients -->
+          <linearGradient id="leftSleeveBase" x1="0%" y1="0%" x2="88%" y2="80%">
+            <stop offset="0%" stop-color="#121214" stop-opacity="0" />
+            <stop offset="32%" stop-color="#1d1d21" stop-opacity="0.88" />
+            <stop offset="72%" stop-color="#38383e" stop-opacity="0.98" />
+            <stop offset="100%" stop-color="#606068" stop-opacity="1" />
+          </linearGradient>
+
+          <linearGradient id="leftCuffHighlight" x1="10%" y1="0%" x2="90%" y2="100%">
+            <stop offset="0%" stop-color="#76767e" />
+            <stop offset="55%" stop-color="#b4b4bc" />
+            <stop offset="100%" stop-color="#4e4e55" />
+          </linearGradient>
+
+          <!-- Left Hand Luminous Back & Wrist -->
+          <linearGradient id="leftHandLight" x1="12%" y1="8%" x2="85%" y2="92%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="48%" stop-color="#f2f2f5" />
+            <stop offset="78%" stop-color="#c8c8cf" />
+            <stop offset="100%" stop-color="#6d6d74" />
+          </linearGradient>
+
+          <!-- Left Hand Fingers Shadow Gradient -->
+          <linearGradient id="leftFingerShade" x1="15%" y1="10%" x2="85%" y2="95%">
+            <stop offset="0%" stop-color="#b2b2b8" />
+            <stop offset="55%" stop-color="#58585f" />
+            <stop offset="100%" stop-color="#222227" />
+          </linearGradient>
+
+          <!-- Left Hand Lower Palm Shadow -->
+          <linearGradient id="leftPalmDark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#6e6e76" />
+            <stop offset="55%" stop-color="#303036" />
+            <stop offset="100%" stop-color="#151518" />
+          </linearGradient>
+
+          <!-- Right Sleeve Fade Gradient -->
+          <linearGradient id="rightSleeveFade" x1="100%" y1="20%" x2="0%" y2="85%">
+            <stop offset="0%" stop-color="#121214" stop-opacity="0" />
+            <stop offset="45%" stop-color="#1c1c20" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#3a3a40" stop-opacity="0.98" />
+          </linearGradient>
+
+          <!-- Right Hand Luminous Upper Ridge & Thumb -->
+          <linearGradient id="rightHandLight" x1="78%" y1="12%" x2="15%" y2="88%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="42%" stop-color="#efefef" />
+            <stop offset="75%" stop-color="#b8b8c0" />
+            <stop offset="100%" stop-color="#5a5a61" />
+          </linearGradient>
+
+          <!-- Right Hand Sculpted Palm & Curled Fingers -->
+          <linearGradient id="rightPalmShade" x1="80%" y1="15%" x2="15%" y2="90%">
+            <stop offset="0%" stop-color="#d2d2d8" />
+            <stop offset="45%" stop-color="#808088" />
+            <stop offset="82%" stop-color="#3c3c43" />
+            <stop offset="100%" stop-color="#19191d" />
+          </linearGradient>
+
+          <linearGradient id="rightFingerTip" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#c6c6ce" />
+            <stop offset="58%" stop-color="#6d6d75" />
+            <stop offset="100%" stop-color="#2c2c32" />
+          </linearGradient>
+
+          <!-- Soft Radial Mist Behind the Gap -->
+          <radialGradient id="centerMist" cx="50%" cy="56%" r="34%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.065" />
+            <stop offset="55%" stop-color="#a8a8b2" stop-opacity="0.025" />
+            <stop offset="100%" stop-color="#121214" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Subtle atmospheric mist illuminating the void between the two reaching hands -->
+        <ellipse cx="720" cy="575" rx="460" ry="260" fill="url(#centerMist)" />
+
+        <!-- ==================== LEFT ARM & HAND ==================== -->
+        <g id="leftHandGroup">
+          <!-- Atmospheric white-gray bloom behind the lit wrist & back of left hand -->
+          <path
+            d="M348 485 C405 478, 465 512, 526 565 C588 618, 668 672, 742 742 C725 765, 650 760, 580 730 C512 698, 438 648, 368 585 C330 550, 326 502, 348 485 Z"
+            fill="#ffffff"
+            opacity="0.16"
+            filter="url(#softBloom)"
+          />
+
+          <!-- Draped Charcoal Jacket Sleeve entering from upper-mid left -->
+          <path
+            d="M80 265 C158 310, 255 375, 362 432 C412 458, 448 474, 468 502 C442 528, 382 585, 325 655 C270 612, 182 548, 70 462 Z"
+            fill="url(#leftSleeveBase)"
+          />
+
+          <!-- Painterly Cloth Folds across the Left Sleeve -->
+          <path
+            d="M168 358 C235 372, 298 408, 366 445 C342 462, 290 442, 224 415 C195 402, 174 382, 168 358 Z"
+            fill="#4d4d54"
+            opacity="0.62"
+            filter="url(#softEdge)"
+          />
+          <path
+            d="M195 415 C255 432, 322 465, 392 485 C364 504, 305 495, 248 472 C215 458, 200 436, 195 415 Z"
+            fill="#5e5e66"
+            opacity="0.58"
+            filter="url(#softEdge)"
+          />
+          <path
+            d="M225 480 C272 505, 322 532, 365 548 C340 572, 295 572, 254 550 C228 536, 218 505, 225 480 Z"
+            fill="#3a3a41"
+            opacity="0.72"
+            filter="url(#softEdge)"
+          />
+
+          <!-- Folded Jacket Cuff Rim -->
+          <path
+            d="M312 638 C322 572, 376 508, 448 486 C468 480, 480 494, 474 514 C446 504, 412 518, 378 552 C348 582, 332 618, 328 652 C318 652, 310 646, 312 638 Z"
+            fill="url(#leftCuffHighlight)"
+          />
+          <!-- Deep interior cuff shadow -->
+          <path
+            d="M332 636 C346 588, 386 534, 444 512 C452 522, 430 562, 386 604 C360 628, 342 642, 332 636 Z"
+            fill="#141418"
+            opacity="0.88"
+          />
+
+          <!-- Shadowed Back Fingers (Ring & Pinky curving down-right into dark shadow) -->
+          <!-- Pinky finger -->
+          <path
+            d="M558 688 C606 716, 652 758, 690 812 C698 824, 694 836, 682 838 C668 839, 656 826, 642 806 C612 764, 574 734, 538 714 Z"
+            fill="url(#leftFingerShade)"
+            opacity="0.78"
+          />
+          <!-- Ring finger -->
+          <path
+            d="M582 674 C644 704, 702 752, 748 822 C756 835, 750 848, 738 850 C724 852, 712 838, 694 812 C656 756, 610 722, 562 700 Z"
+            fill="url(#leftFingerShade)"
+            opacity="0.92"
+          />
+          <!-- Middle finger -->
+          <path
+            d="M618 656 C684 686, 746 734, 796 802 C806 815, 802 828, 788 830 C774 831, 760 818, 740 792 C698 738, 646 704, 594 684 Z"
+            fill="url(#leftFingerShade)"
+          />
+
+          <!-- Main Luminous Left Wrist, Back of Hand, Thumb & Index Finger -->
+          <path
+            d="M362 590 C382 542, 422 512, 466 518 C508 524, 548 564, 596 598 C646 632, 708 662, 766 702 C800 726, 836 756, 856 782 C864 793, 856 804, 842 802 C822 799, 792 778, 756 750 C708 712, 652 686, 598 672 C572 666, 554 676, 566 694 C584 720, 622 752, 652 786 C666 802, 660 818, 644 818 C626 818, 602 796, 574 768 C532 728, 488 688, 434 654 C394 628, 368 612, 362 590 Z"
+            fill="url(#leftHandLight)"
+          />
+
+          <!-- Soft Gray Shading along Lower Palm Edge & Thumb Crease -->
+          <path
+            d="M446 654 C494 682, 540 722, 582 764 C606 788, 628 808, 646 812 C632 820, 610 810, 586 788 C538 746, 488 704, 430 666 C404 648, 386 632, 376 614 C398 626, 422 640, 446 654 Z"
+            fill="url(#leftPalmDark)"
+            opacity="0.72"
+          />
+
+          <!-- Delicate Knuckle & Tendon Highlight on Left Hand -->
+          <path
+            d="M418 542 C464 548, 514 584, 576 624 C638 664, 708 696, 782 746"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="4"
+            stroke-linecap="round"
+            opacity="0.55"
+            filter="url(#subtleGlow)"
+          />
+
+          <!-- Subtle Thumbnail Highlight on Left Thumb -->
+          <path
+            d="M624 786 C634 782, 646 792, 650 804 C640 808, 628 800, 624 786 Z"
+            fill="#e8e8ee"
+            opacity="0.65"
+          />
+        </g>
+
+        <!-- ==================== RIGHT ARM & HAND ==================== -->
+        <g id="rightHandGroup">
+          <!-- Soft atmospheric bloom behind the lit upper ridge & thumb of right hand -->
+          <path
+            d="M1120 400 C1048 424, 962 454, 886 488 C836 510, 796 544, 786 574 C824 588, 902 580, 980 554 C1060 526, 1138 492, 1170 446 Z"
+            fill="#ffffff"
+            opacity="0.16"
+            filter="url(#softBloom)"
+          />
+
+          <!-- Dark Sleeve fading into the right edge -->
+          <path
+            d="M1440 285 L1440 535 C1352 558, 1265 578, 1185 575 C1150 532, 1126 472, 1114 405 C1215 365, 1335 322, 1440 285 Z"
+            fill="url(#rightSleeveFade)"
+          />
+
+          <!-- Sculpted Open Palm & Forearm Base -->
+          <path
+            d="M1142 396 C1068 426, 992 458, 926 480 C878 496, 830 518, 792 548 C774 562, 774 580, 790 584 C814 590, 846 574, 878 552 C902 536, 926 528, 944 536 C958 542, 954 562, 938 584 C918 612, 898 640, 894 662 C892 676, 906 686, 922 680 C946 670, 974 638, 1002 612 C1022 594, 1054 588, 1086 582 C1132 572, 1172 556, 1198 538 C1192 486, 1174 434, 1142 396 Z"
+            fill="url(#rightPalmShade)"
+          />
+
+          <!-- Curled Index Finger reaching leftward -->
+          <path
+            d="M936 534 C892 548, 858 582, 848 618 C844 632, 856 642, 870 638 C892 632, 916 602, 942 578 C956 564, 962 544, 936 534 Z"
+            fill="url(#rightFingerTip)"
+          />
+
+          <!-- Curled Middle Finger -->
+          <path
+            d="M966 566 C926 588, 896 632, 888 672 C885 688, 898 698, 914 692 C938 682, 962 648, 988 618 C1002 602, 996 576, 966 566 Z"
+            fill="url(#rightFingerTip)"
+          />
+
+          <!-- Curled Ring Finger -->
+          <path
+            d="M1006 594 C972 622, 946 668, 940 708 C938 724, 952 732, 966 726 C988 716, 1012 682, 1034 650 C1048 630, 1036 604, 1006 594 Z"
+            fill="url(#rightFingerTip)"
+            opacity="0.92"
+          />
+
+          <!-- Curled Pinky Finger (lowest shadow) -->
+          <path
+            d="M1054 614 C1028 642, 1006 680, 1004 712 C1003 726, 1016 732, 1028 724 C1048 712, 1072 682, 1090 652 C1102 632, 1082 612, 1054 614 Z"
+            fill="url(#rightFingerTip)"
+            opacity="0.78"
+          />
+
+          <!-- Brilliant White Lighting along Upper Forearm Edge, Top of Thumb & Outer Index Ridge -->
+          <path
+            d="M1134 402 C1064 432, 992 462, 926 484 C880 500, 832 520, 794 550 C780 562, 780 576, 794 580 C816 584, 846 568, 876 546 C904 526, 938 518, 968 518 C1002 518, 1036 522, 1072 508 C1106 494, 1134 468, 1148 438 C1154 424, 1148 408, 1134 402 Z"
+            fill="url(#rightHandLight)"
+          />
+
+          <!-- Sculpted Dark Palm Crease & Finger Separation Shadows -->
+          <path
+            d="M956 534 C984 544, 1014 558, 1044 560 C1018 574, 988 574, 956 558 Z"
+            fill="#1f1f24"
+            opacity="0.72"
+            filter="url(#softEdge)"
+          />
+          <path
+            d="M982 574 C1014 586, 1042 594, 1072 590 C1048 606, 1018 612, 984 596 Z"
+            fill="#1a1a1f"
+            opacity="0.68"
+            filter="url(#softEdge)"
+          />
+
+          <!-- Crisp Specular Rim Light on Upper Thumb Edge -->
+          <path
+            d="M1116 414 C1046 444, 976 472, 912 494 C868 508, 826 528, 794 554"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            opacity="0.65"
+            filter="url(#subtleGlow)"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 4. Atmospheric Vignette -->
+    <div class="vignette-layer"></div>
+
+    <!-- 5. Procedural Monochrome Analog Film Grain Canvas -->
+    <canvas id="grainCanvas" aria-hidden="true"></canvas>
+  </main>
+
+  <!-- 6. Unobtrusive Monochrome Modal / Live Status Drawer -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-tag" id="modalTag">AURA-TRACE // SYSTEM</span>
+        <button class="modal-close" type="button" id="closeModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <h2 class="modal-title" id="modalTitle">Forensic Console</h2>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="status-grid" id="modalGrid"></div>
+      <div class="modal-footer">
+        <button class="modal-btn-secondary" type="button" id="cancelModalBtn">Close</button>
+        <button class="modal-btn-primary" type="button" id="actionModalBtn">Acknowledge</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initAuraTraceHero() {
+      // 1. Procedural High-Frequency Monochrome Analog Film Grain
+      const grainCanvas = document.getElementById("grainCanvas");
+      const gCtx = grainCanvas.getContext("2d");
+
+      function renderFilmGrain() {
+        // Render at 50% scale for organic editorial print grain texture & crisp performance
+        const scale = 0.65;
+        const w = Math.max(320, Math.floor(window.innerWidth * scale));
+        const h = Math.max(240, Math.floor(window.innerHeight * scale));
+        grainCanvas.width = w;
+        grainCanvas.height = h;
+
+        const imgData = gCtx.createImageData(w, h);
+        const buf = imgData.data;
+
+        for (let i = 0; i < buf.length; i += 4) {
+          // Fine monochrome salt-and-pepper distribution
+          const v = (Math.random() * 255) | 0;
+          buf[i] = v;
+          buf[i + 1] = v;
+          buf[i + 2] = v;
+          buf[i + 3] = 255;
+        }
+        gCtx.putImageData(imgData, 0, 0);
+      }
+
+      renderFilmGrain();
+      window.addEventListener("resize", renderFilmGrain);
+
+      // 2. Subtle Mouse-Driven Depth Parallax on Left & Right Hands
+      const leftHand = document.getElementById("leftHandGroup");
+      const rightHand = document.getElementById("rightHandGroup");
+
+      window.addEventListener("mousemove", function (e) {
+        const nx = (e.clientX / window.innerWidth) - 0.5;
+        const ny = (e.clientY / window.innerHeight) - 0.5;
+
+        // Ultra-subtle opposing depth shift (only a few pixels)
+        const lx = (nx * -10).toFixed(2);
+        const ly = (ny * -6).toFixed(2);
+        const rx = (nx * 10).toFixed(2);
+        const ry = (ny * -6).toFixed(2);
+
+        if (leftHand) leftHand.style.transform = `translate3d(${lx}px, ${ly}px, 0)`;
+        if (rightHand) rightHand.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      });
+
+      // 3. Unobtrusive Monochrome Modal / Status Preview
+      const MODAL_CONTENT = {
+        overview: {
+          tag: "AURA-TRACE // OVERVIEW",
+          title: "Multi-Modal Forensic Intelligence",
+          body: "AURA-TRACE passively senses near-field electromagnetic transients, 2.4 GHz RF bursts, and surface thermal gradients to infer locked-device activity without intrusive access or breaking encryption.",
+          stats: [
+            { label: "Sensing Mode", value: "100% Passive" },
+            { label: "Inference Engine", value: "AuraFusionNet ONNX" },
+            { label: "Ledger Integrity", value: "ML-DSA-65 (FIPS 204)" },
+            { label: "Operation", value: "Air-Gapped Local" }
+          ],
+          action: "Done"
+        },
+        architecture: {
+          tag: "AURA-TRACE // ARCHITECTURE",
+          title: "Edge Sensing & Post-Quantum Fusion",
+          body: "A 10 Hz ESP32 telemetry stream feeds a 3-second sliding window into parallel 1D-CNN (EM/RF) and BiLSTM (Thermal) branches with attention fusion. Every inferred event is hash-chained and signed.",
+          stats: [
+            { label: "Window / Stride", value: "30 Samples (3.0s)" },
+            { label: "Inference Latency", value: "< 3.0 ms CPU" },
+            { label: "Event Classes", value: "4 Activity States" },
+            { label: "Archival Seal", value: "SLH-DSA / SPHINCS+" }
+          ],
+          action: "Close"
+        },
+        hardware: {
+          tag: "AURA-TRACE // EDGE NODE",
+          title: "Sub-₹3,000 Multi-Modal Sensor Box",
+          body: "Built around an ESP32-DevKitC over USB Serial, combining a zero-diode copper H-field loop (LM358L + ADS1115), nRF24L01 125-channel 2.4 GHz scanner, and MLX90614 contactless IR thermal sensor.",
+          stats: [
+            { label: "EM Front-End", value: "LM358L (101x) + ADS1115" },
+            { label: "RF Monitor", value: "nRF24L01 (2.4 GHz)" },
+            { label: "Thermal Sensor", value: "MLX90614 (0.02 °C)" },
+            { label: "Serial Stream", value: "115200 Baud USB" }
+          ],
+          action: "Close"
+        },
+        console: {
+          tag: "AURA-TRACE // LOCAL CONSOLE",
+          title: "Investigator Workspace Ready",
+          body: "Connect your ESP32 sensor node over USB or activate the built-in physics simulator to stream live telemetry, infer device activity timelines, and export ML-DSA verified forensic dossiers.",
+          stats: [
+            { label: "Backend Endpoint", value: "127.0.0.1:8000" },
+            { label: "Edge Status", value: "Simulator Ready" },
+            { label: "PQ Keypair", value: "ML-DSA-65 Active" },
+            { label: "Chain State", value: "Verified (0 Tamper)" }
+          ],
+          action: "Start Session"
+        }
+      };
+
+      const modal = document.getElementById("infoModal");
+      const modalTag = document.getElementById("modalTag");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      const modalGrid = document.getElementById("modalGrid");
+      const actionBtn = document.getElementById("actionModalBtn");
+
+      function openModal(key) {
+        const data = MODAL_CONTENT[key] || MODAL_CONTENT.console;
+        modalTag.textContent = data.tag;
+        modalTitle.textContent = data.title;
+        modalBody.textContent = data.body;
+        actionBtn.textContent = data.action;
+
+        modalGrid.innerHTML = data.stats
+          .map(
+            (s) => `
+              <div class="status-item">
+                <div class="status-label">${s.label}</div>
+                <div class="status-value">${s.value}</div>
+              </div>
+            `
+          )
+          .join("");
+
+        modal.classList.add("is-open");
+      }
+
+      function closeModal() {
+        modal.classList.remove("is-open");
+      }
+
+      document.querySelectorAll("[data-modal]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          const modalKey = el.getAttribute("data-modal");
+          // When embedded in the AURA-TRACE application, the Console links
+          // should enter the live investigator dashboard rather than open a
+          // presentation-only modal. Kept as a modal for standalone previews.
+          if (modalKey === "console" && window.parent !== window) {
+            window.parent.postMessage(
+              { source: "aura-trace-landing", action: "navigate", route: "dashboard" },
+              window.location.origin,
+            );
+            return;
+          }
+          openModal(modalKey);
+        });
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+      actionBtn.addEventListener("click", closeModal);
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

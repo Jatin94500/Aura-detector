@@ -1,0 +1,159 @@
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
+@import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+
+:where(html:not([data-theme])) {
+  color-scheme: light;
+}
+
+@theme {
+  --font-sans: "Inter", "Noto Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --font-serif: "Inter", "Noto Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Universal white dashboard tokens matching owner's aura_trace_forensics_dashboard.html */
+  --color-page: #FFFFFF;
+  --color-sidebar: #F5F6F8;
+  --color-card: #F6F7F8;
+  --color-inner: #FFFFFF;
+  --color-track: #EBECEF;
+  --color-line: #ECEEF2;
+  --color-line-strong: #E2E5EB;
+
+  --color-ink: #111827;
+  --color-ink-2: #6B7280;
+  --color-ink-3: #9CA3AF;
+
+  --color-brand: #F9E79F;
+  --color-lime: #8CE600;
+  --color-sky: #2E8BFF;
+  --color-violet: #B26BFF;
+  --color-pink: #FF4D9A;
+
+  --color-pos-bg: #D6F7A3;
+  --color-pos-text: #2E6B00;
+  --color-neg-bg: #FFDCE5;
+  --color-neg-text: #B42348;
+
+  --color-em: #2E8BFF;
+  --color-rf: #8CE600;
+  --color-thermal: #B26BFF;
+  --color-ok: #2E6B00;
+  --color-bad: #B42348;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #FFFFFF;
+    color: #111827;
+    overflow-x: hidden;
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: light;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.aura-blue-btn,
+.aura-gold-btn {
+  background: #F9E79F;
+  color: #1F1A0A;
+  border: 1px solid #EBD36F;
+  box-shadow: 0 2px 8px rgba(244, 208, 63, 0.24);
+}
+.aura-blue-btn:hover:not(:disabled),
+.aura-gold-btn:hover:not(:disabled) {
+  background: #F4D03F;
+  border-color: #DFB928;
+  color: #1F1A0A;
+}
+
+::selection {
+  background-color: #F9E79F;
+  color: #1F1A0A;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body,
+  main {
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 0 !important;
+  }
+  .print-sheet {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom Flaticon pointer cursor (pointer_16913136) */
+html, body {
+  cursor: url('/icons/cursor-default.png?v=2') 2 2, auto;
+}
+button:not(:disabled),
+a[href],
+[role="button"]:not([aria-disabled="true"]),
+select:not(:disabled),
+label[for],
+summary {
+  cursor: url('/icons/cursor-pointer.png?v=2') 2 2, pointer !important;
+}
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="number"],
+textarea {
+  cursor: text;
+}
